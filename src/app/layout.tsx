@@ -6,6 +6,7 @@ import { ScrollProgress } from '@/components/animations/ScrollProgress'
 import { Navbar } from '@/components/layout/Navbar'
 import { Providers } from '@/components/providers/Providers'
 import { BackToTop } from '@/components/ui/BackToTop'
+import { ClickSound } from '@/components/ui/ClickSound'
 import { CustomCursor } from '@/components/ui/CustomCursor'
 import { activeSocials, profile, siteUrl } from '@/data/profile'
 import './globals.css'
@@ -83,6 +84,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Preloader />
           <ScrollProgress />
           <CustomCursor />
+          <ClickSound />
           <Navbar />
           <main id="main" tabIndex={-1} className="outline-none">
             {children}

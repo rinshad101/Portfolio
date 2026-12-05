@@ -104,7 +104,7 @@ Each library owns distinct elements — no element is animated by two libraries.
 
 **GSAP** (precise sequencing and scroll storytelling)
 - Preloader: terminal boot lines → progress bar → "BEYOND THE CODE." reveal → slide-away (≈2.6s, once per session, hard 5s timeout, skipped on deep links and for reduced motion).
-- Story intro (`IntroStory.tsx`): a ~18s auto-playing timeline with Skip / Replay: HELLO in a design-tool selection frame → pen tool draws the silhouette (`src/data/silhouettePath.ts`) and fills it → name flies in → role with annotations → giant </> → dark "Dev mode" toggle → "Building …" rotating words → How I work → summary card → finale with CTAs ("Explore My Work" opens `/work`).
+- Story intro (`IntroStory.tsx`): a ~12s auto-playing timeline with Skip / Replay and bass hits on the key beats (after the first click): HELLO in a design-tool selection frame → pen tool draws the silhouette (`src/data/silhouettePath.ts`) and fills it → name flies in → role with annotations → dark "Dev mode" toggle → "Building …" rotating words → How I work → finale with CTAs ("Explore My Work" opens `/work`).
 - Masked word reveals on every section heading (SplitText keeps an `aria-label` for screen readers).
 - Experience timeline: scrubbed line fill + milestone dots (ScrollTrigger).
 - About: scrubbed parallax on the decorative ring.

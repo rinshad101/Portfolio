@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { GlitchLogo } from '@/components/ui/GlitchLogo'
 import { MagneticButton } from '@/components/ui/MagneticButton'
+import { SoundToggle } from '@/components/ui/SoundToggle'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { WORK_PATH, navItems, profile, sectionHref, type SectionId } from '@/data/profile'
 import { cn } from '@/lib/utils'
@@ -138,6 +139,9 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <div className="hidden md:block">
+            <SoundToggle />
+          </div>
           <ThemeToggle />
           <div className="hidden sm:block">
             <MagneticButton href={href('contact')} className="min-h-10 px-5" strength={0.25}>
