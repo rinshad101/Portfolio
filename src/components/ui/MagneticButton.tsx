@@ -22,7 +22,7 @@ const variants: Record<Variant, string> = {
   primary:
     'bg-fg text-bg hover:shadow-[0_0_0_1px_rgb(var(--accent-rgb)/0.6),0_12px_40px_-12px_rgb(var(--accent-rgb)/0.8)]',
   outline: 'border border-line bg-bg-2/60 text-fg backdrop-blur hover:border-accent/60',
-  ghost: 'text-fg hover:bg-white/5',
+  ghost: 'text-fg hover:bg-fg/5',
 }
 
 /** Button/link that leans toward the pointer. Disabled for touch and reduced motion. */

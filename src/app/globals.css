@@ -24,7 +24,7 @@
   --breakpoint-xs: 23.4375rem; /* 375px */
 }
 
-/* Accent is themable at runtime (terminal `theme` command). */
+/* Accent is themable at runtime via data-accent. */
 @theme inline {
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
@@ -36,7 +36,39 @@
   --accent-rgb: 139 92 246;
   --nav-h: 4.5rem;
   --gutter: clamp(1rem, 4vw, 2.5rem);
+  /* Theme-dependent raw values (rgb triplets) for gradients and textures. */
+  --surface-from: 27 34 51;
+  --surface-to: 19 25 39;
+  --surface-alpha: 0.65;
+  --grid-line: 38 48 68;
+  --scanline: 255 255 255;
+  --shadow-rgb: 0 0 0;
   color-scheme: dark;
+}
+
+/* ── Light theme: same structure, inverted palette (toggled via data-theme on <html>) ── */
+:root[data-theme="light"] {
+  --color-bg: #f5f6fa;
+  --color-bg-2: #eceef5;
+  --color-surface: #ffffff;
+  --color-elevated: #e9ecf4;
+  --color-fg: #0b0e17;
+  --color-fg-2: #4a5468;
+  --color-muted: #687188;
+  --color-line: #d6dbe7;
+  --color-blue: #0284c7;
+  --color-cyan: #0891b2;
+  --color-green: #15803d;
+  --accent: #7c3aed;
+  --accent-2: #0891b2;
+  --accent-rgb: 124 58 237;
+  --surface-from: 255 255 255;
+  --surface-to: 248 249 252;
+  --surface-alpha: 0.9;
+  --grid-line: 148 160 184;
+  --scanline: 15 23 42;
+  --shadow-rgb: 71 85 105;
+  color-scheme: light;
 }
 
 :root[data-accent="cyan"] {
@@ -130,12 +162,33 @@
   color: transparent;
 }
 
-@utility hero-title {
-  font-size: clamp(3rem, 1.2rem + 7.6vw, 7rem);
-  line-height: 0.9;
-  letter-spacing: -0.055em;
+@utility hero-name {
+  font-size: clamp(3.4rem, 0.8rem + 11vw, 11rem);
+  line-height: 0.88;
+  letter-spacing: -0.045em;
   font-weight: 700;
 }
+
+/* ───────────────────────── Hero: After Effects-style layers ───────────────────────── */
+
+/* RGB-split glitch copies of the name: invisible most of the time, a short burst every cycle. */
+.name-glitch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+.name-glitch--a {
+  color: #67e8f9;
+  animation: glitch-a 3.5s steps(1) 2.6s infinite;
+}
+.name-glitch--b {
+  color: var(--accent);
+  animation: glitch-b 3.5s steps(1) 2.6s infinite;
+}
+
+
 
 @utility display-title {
   font-size: clamp(2.5rem, 1.4rem + 4.6vw, 5.5rem);
@@ -153,7 +206,7 @@
 }
 
 @utility surface {
-  background: linear-gradient(180deg, rgb(27 34 51 / 0.55), rgb(19 25 39 / 0.75));
+  background: linear-gradient(180deg, rgb(var(--surface-from) / calc(var(--surface-alpha) - 0.1)), rgb(var(--surface-to) / calc(var(--surface-alpha) + 0.1)));
   border: 1px solid var(--color-line);
 }
 
@@ -165,7 +218,7 @@
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(140deg, rgb(var(--accent-rgb) / 0.6), rgb(38 48 68 / 0.4) 40%, rgb(103 232 249 / 0.45));
+    background: linear-gradient(140deg, rgb(var(--accent-rgb) / 0.6), rgb(var(--grid-line) / 0.4) 40%, rgb(103 232 249 / 0.45));
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     pointer-events: none;
   }
@@ -173,8 +226,8 @@
 
 @utility perspective-grid {
   background-image:
-    linear-gradient(to right, rgb(38 48 68 / 0.5) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(38 48 68 / 0.5) 1px, transparent 1px);
+    linear-gradient(to right, rgb(var(--grid-line) / 0.5) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--grid-line) / 0.5) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 20%, transparent 75%);
 }
@@ -281,6 +334,22 @@ html.js [data-hero-reveal] {
   to { transform: rotate(360deg); }
 }
 
+@keyframes glitch-a {
+  0%, 88%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
+  89% { opacity: 0.85; transform: translate(-0.04em, 0.01em); clip-path: inset(12% 0 62% 0); }
+  91% { opacity: 0.85; transform: translate(0.03em, -0.01em); clip-path: inset(58% 0 14% 0); }
+  93% { opacity: 0.7; transform: translate(-0.02em, 0); clip-path: inset(36% 0 38% 0); }
+  95% { opacity: 0; }
+}
+
+@keyframes glitch-b {
+  0%, 88%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
+  89% { opacity: 0.85; transform: translate(0.04em, -0.01em); clip-path: inset(64% 0 8% 0); }
+  91% { opacity: 0.85; transform: translate(-0.03em, 0.01em); clip-path: inset(8% 0 70% 0); }
+  93% { opacity: 0.7; transform: translate(0.02em, 0); clip-path: inset(44% 0 30% 0); }
+  95% { opacity: 0; }
+}
+
 .animate-blink { animation: blink 1.05s steps(1) infinite; }
 .animate-ping-soft { animation: ping-soft 2s var(--ease-expo) infinite; }
 .animate-float { animation: float-y 6s ease-in-out infinite; }
@@ -303,4 +372,71 @@ html.js [data-hero-reveal] {
   html.js [data-hero-reveal] {
     opacity: 1;
   }
+}
+
+/* ───────────────────────── About: glitch details ───────────────────────── */
+.scanlines {
+  background-image: repeating-linear-gradient(180deg, rgb(var(--scanline) / 0.035) 0 1px, transparent 1px 4px);
+  mask-image: linear-gradient(180deg, black 30%, transparent);
+}
+
+/* RGB-split jitter on hover (used for the About principle titles). */
+.hover-glitch:hover,
+.group:hover .hover-glitch {
+  animation: hover-glitch 0.45s steps(2) 1;
+}
+@keyframes hover-glitch {
+  0% { text-shadow: -2px 0 #67e8f9, 2px 0 var(--accent); transform: translateX(0); }
+  25% { text-shadow: 2px 0 #67e8f9, -2px 0 var(--accent); transform: translateX(-1px); }
+  50% { text-shadow: -1px 0 #67e8f9, 1px 0 var(--accent); transform: translateX(1px); }
+  100% { text-shadow: none; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hover-glitch:hover,
+  .group:hover .hover-glitch { animation: none; }
+}
+
+/* ───────────────────────── Glitch R logo ───────────────────────── */
+.glitch-logo__a { transform: translate(-5px, 0); animation: logo-a 4s steps(1) 1.2s infinite; }
+.glitch-logo__b { transform: translate(5px, 0); animation: logo-b 4s steps(1) 1.2s infinite; }
+.glitch-logo__slice { transform: translate(7px, 0); animation: logo-slice 4s steps(1) 1.2s infinite; }
+.group:hover .glitch-logo__a,
+.group:hover .glitch-logo__b,
+.group:hover .glitch-logo__slice { animation-duration: 0.6s; animation-delay: 0s; }
+@keyframes logo-a {
+  0%, 88%, 100% { transform: translate(-5px, 0); }
+  90% { transform: translate(-12px, 3px); }
+  92% { transform: translate(4px, -2px); }
+  94% { transform: translate(-9px, 0); }
+}
+@keyframes logo-b {
+  0%, 88%, 100% { transform: translate(5px, 0); }
+  90% { transform: translate(12px, -3px); }
+  92% { transform: translate(-4px, 2px); }
+  94% { transform: translate(9px, 0); }
+}
+@keyframes logo-slice {
+  0%, 88%, 100% { transform: translate(7px, 0); }
+  90% { transform: translate(-8px, 0); }
+  92% { transform: translate(14px, 0); }
+  94% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glitch-logo__a, .glitch-logo__b, .glitch-logo__slice { animation: none; }
+}
+
+/* ───────────────────────── Theme helpers ───────────────────────── */
+/* `light:` variant for the few spots that need a different colour on the light theme. */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/* On a light page "screen" blending washes the glitch layers out, so multiply instead (intro stage excluded). */
+:root[data-theme="light"] #about .name-glitch { mix-blend-mode: multiply; }
+
+/* Circular reveal when switching themes (View Transitions API). */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-reveal 0.55s var(--ease-expo); }
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0%)); }
+  to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0%)); }
 }

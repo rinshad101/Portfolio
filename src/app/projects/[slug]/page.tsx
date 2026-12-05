@@ -77,7 +77,7 @@ export default async function ProjectPage({ params }: PageProps<'/projects/[slug
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[40rem] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgb(var(--accent-rgb)/0.18),transparent)]" />
 
       <div className="container-x">
-        <Link href="/#work" className="group inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-fg-2 hover:text-fg">
+        <Link href="/work#work" className="group inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-fg-2 hover:text-fg">
           <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />
           All work
         </Link>

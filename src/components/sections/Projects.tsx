@@ -3,8 +3,11 @@ import { SplitHeading } from '@/components/animations/SplitHeading'
 import { ProjectCard } from '@/components/ui/ProjectCard'
 import { projects } from '@/data/projects'
 
+/** How many projects the Work section shows (the first one is featured full-width). */
+const SHOWN = 3
+
 export function Projects() {
-  const [featured, ...rest] = projects
+  const [featured, ...rest] = projects.slice(0, SHOWN)
   return (
     <section id="work" aria-labelledby="work-title" className="section-y relative">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/4 -z-10 h-[40rem] bg-[radial-gradient(ellipse_50%_50%_at_50%_50%,rgb(var(--accent-rgb)/0.08),transparent)]" />

@@ -1,166 +1,158 @@
 'use client'
 
-import { BookOpen, Braces, Server } from 'lucide-react'
 import { motion } from 'motion/react'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Reveal } from '@/components/animations/Reveal'
-import { SplitHeading } from '@/components/animations/SplitHeading'
+import { ScrambleText } from '@/components/animations/ScrambleText'
 import { profile } from '@/data/profile'
 import { MOTION_OK, gsap, useGSAP } from '@/lib/animations'
 
-const cardIcons = [Braces, Server, BookOpen]
+const NAME = profile.name.toUpperCase()
 
-function JsonValue({ value }: { value: string | string[] }) {
-  if (Array.isArray(value)) {
-    return (
-      <>
-        <span className="text-fg-2">[</span>
-        {value.map((v, i) => (
-          <span key={v}>
-            <span className="text-green">&quot;{v}&quot;</span>
-            {i < value.length - 1 && <span className="text-fg-2">, </span>}
-          </span>
-        ))}
-        <span className="text-fg-2">]</span>
-      </>
-    )
-  }
-  return <span className="text-green">&quot;{value}&quot;</span>
+/** Live local time in Kozhikode (IST). Rendered after mount so server and client markup match. */
+function LocalTime() {
+  const [time, setTime] = useState<string | null>(null)
+  useEffect(() => {
+    const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })
+    const update = () => setTime(fmt.format(new Date()))
+    update()
+    const id = window.setInterval(update, 30_000)
+    return () => window.clearInterval(id)
+  }, [])
+  return <span className="tabular-nums">{time ?? '--:--'}</span>
 }
 
-function ProfileJson() {
-  const entries = Object.entries(profile.snapshot)
+/** Name with the same periodic RGB-split glitch as the intro. */
+function GlitchName() {
   return (
-    <figure className="surface gradient-border relative overflow-hidden rounded-2xl">
-      <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <div className="flex gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]/80" />
-        </div>
-        <figcaption className="font-mono text-[11px] text-muted">developer.json</figcaption>
-      </div>
-      <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-7 sm:text-sm">
-        <code>
-          <motion.span
-            className="block"
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: '-10%' }}
-            variants={{ show: { transition: { staggerChildren: 0.12 } } }}
-          >
-            {[
-              <span key="open" className="text-fg-2">{'{'}</span>,
-              ...entries.map(([k, v], i) => (
-                <span key={k}>
-                  {'  '}
-                  <span className="text-accent">&quot;{k}&quot;</span>
-                  <span className="text-fg-2">: </span>
-                  <JsonValue value={v} />
-                  {i < entries.length - 1 && <span className="text-fg-2">,</span>}
-                </span>
-              )),
-              <span key="close" className="text-fg-2">
-                {'}'}
-                <span className="animate-blink ml-1 inline-block h-4 w-2 translate-y-0.5 bg-accent-2" aria-hidden="true" />
-              </span>,
-            ].map((node, i) => (
-              <motion.span
-                key={i}
-                className="block whitespace-pre"
-                variants={{ hidden: { opacity: 0, x: -10 }, show: { opacity: 1, x: 0 } }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <span aria-hidden="true" className="mr-4 inline-block w-4 select-none text-right text-muted/60">
-                  {i + 1}
-                </span>
-                {node}
-              </motion.span>
-            ))}
-          </motion.span>
-        </code>
-      </pre>
-    </figure>
+    <span className="relative inline-block">
+      {NAME}
+      <span aria-hidden="true" className="name-glitch name-glitch--a">
+        {NAME}
+      </span>
+      <span aria-hidden="true" className="name-glitch name-glitch--b">
+        {NAME}
+      </span>
+    </span>
   )
 }
 
 export function About() {
   const root = useRef<HTMLElement>(null)
 
+  // Name slides in from a slice-glitch on load.
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
       mm.add(MOTION_OK, () => {
-        gsap.to('[data-parallax]', {
-          yPercent: -30,
-          ease: 'none',
-          scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true },
-        })
+        gsap
+          .timeline({ delay: 0.15, onComplete: () => gsap.set('[data-about="name"]', { clearProps: 'clipPath,transform' }) })
+          .fromTo('[data-about="name"]', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.9, ease: 'steps(12)' })
+          .fromTo('[data-about="name"]', { skewX: -12 }, { skewX: 0, duration: 0.5, ease: 'elastic.out(1, 0.4)' }, '-=0.35')
+          .fromTo('[data-about="bar"]', { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'expo.out' }, '-=0.4')
       })
     },
     { scope: root },
   )
 
   return (
-    <section ref={root} id="about" aria-labelledby="about-title" className="section-y relative overflow-hidden">
-      <div
-        data-parallax
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-40 top-20 h-[28rem] w-[28rem] rounded-full border border-line/60"
-      >
-        <div className="animate-spin-slow absolute inset-6 rounded-full border border-dashed border-accent/25" />
-      </div>
+    <section
+      ref={root}
+      id="about"
+      aria-labelledby="about-title"
+      className="relative overflow-hidden pb-[clamp(4rem,9vw,8rem)] pt-[calc(var(--nav-h)+clamp(3rem,7vw,6rem))]"
+    >
+      {/* Faint scanlines + accent glow behind the name */}
+      <div aria-hidden="true" className="scanlines pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-24 -z-10 h-[26rem] w-[40rem] rounded-full bg-accent/10 blur-[120px]" />
 
       <div className="container-x">
-        <p className="eyebrow flex items-center gap-3">
-          <span className="text-accent">01</span>
-          <span className="h-px w-10 bg-line" />
-          About
-        </p>
+        {/* System header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+          <p className="flex items-center gap-3">
+            <span className="text-accent">01</span>
+            <span className="h-px w-10 bg-line" />
+            About
+          </p>
+          <p className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 animate-blink rounded-full bg-green" aria-hidden="true" />
+            sys.profile // online
+          </p>
+        </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+        {/* Glitch name */}
+        <h1
+          id="about-title"
+          data-about="name"
+          className="mt-8 font-display text-[clamp(3.2rem,0.6rem+11vw,11rem)] font-bold leading-[0.85] tracking-[-0.055em]"
+        >
+          <GlitchName />
+          <span className="text-accent">.</span>
+        </h1>
+        <div data-about="bar" aria-hidden="true" className="mt-6 h-px origin-left bg-gradient-to-r from-accent via-accent-2/60 to-transparent" />
+
+        {/* Readout strip */}
+        <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 font-mono text-[11px] uppercase tracking-[0.16em] sm:text-xs lg:grid-cols-4">
           <div>
-            <SplitHeading id="about-title" className="display-title">
-              More Than Just <span className="text-gradient">Writing Code.</span>
-            </SplitHeading>
-            <Reveal delay={0.2} className="mt-10 hidden lg:block">
-              <ProfileJson />
-            </Reveal>
+            <dt className="text-muted">Role</dt>
+            <dd className="mt-1 text-fg">
+              <ScrambleText text={profile.role} />
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted">Based in</dt>
+            <dd className="mt-1 text-fg">
+              <ScrambleText text={profile.location} />
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted">Local time</dt>
+            <dd className="mt-1 text-fg">
+              <LocalTime /> IST
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted">Status</dt>
+            <dd className="mt-1 flex items-center gap-2 text-green">
+              <span className="h-1.5 w-1.5 rounded-full bg-green" aria-hidden="true" />
+              <ScrambleText text={profile.availability.label} />
+            </dd>
+          </div>
+        </dl>
+
+        {/* Story + principles */}
+        <div className="mt-16 grid gap-12 lg:mt-20 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
+          <div className="space-y-5 text-base leading-relaxed text-fg-2 sm:text-lg">
+            {profile.bio.map((p, i) => (
+              <Reveal key={i} delay={i * 0.08} y={20}>
+                <p className={i === 0 ? 'font-display text-2xl leading-snug tracking-tight text-fg sm:text-3xl' : ''}>{p}</p>
+              </Reveal>
+            ))}
           </div>
 
-          <div>
-            <div className="space-y-5 text-base leading-relaxed text-fg-2 sm:text-lg">
-              {profile.bio.map((p, i) => (
-                <Reveal key={i} delay={i * 0.08} y={20}>
-                  <p className={i === 0 ? 'text-xl leading-snug text-fg sm:text-2xl' : ''}>{p}</p>
-                </Reveal>
-              ))}
-            </div>
-
-            <ul className="mt-10 grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-              {profile.cards.map((card, i) => {
-                const Icon = cardIcons[i % cardIcons.length] ?? Braces
-                return (
-                  <Reveal as="li" key={card.title} delay={0.1 + i * 0.1}>
-                    <motion.div
-                      whileHover={{ y: -4 }}
-                      className="surface h-full rounded-2xl p-5 transition-colors duration-300 hover:border-accent/40"
-                    >
-                      <span className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-bg/60 text-accent-2">
-                        <Icon size={16} aria-hidden="true" />
-                      </span>
-                      <h3 className="mt-4 text-base font-semibold tracking-tight">{card.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-fg-2">{card.body}</p>
-                    </motion.div>
-                  </Reveal>
-                )
-              })}
-            </ul>
-
-            <Reveal delay={0.2} className="mt-10 lg:hidden">
-              <ProfileJson />
-            </Reveal>
-          </div>
+          <ol className="border-t border-line">
+            {profile.cards.map((card, i) => (
+              <motion.li
+                key={card.title}
+                initial={{ opacity: 0, x: 24 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: '-10%' }}
+                transition={{ duration: 0.6, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                className="group relative border-b border-line py-6"
+              >
+                <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 origin-top scale-y-0 bg-accent transition-transform duration-500 group-hover:scale-y-100" />
+                <div className="flex items-baseline gap-4 pl-4 transition-transform duration-500 group-hover:translate-x-2">
+                  <span className="font-mono text-xs text-accent">{String(i + 1).padStart(2, '0')}</span>
+                  <div>
+                    <h2 className="hover-glitch font-mono text-sm font-medium uppercase tracking-[0.18em] text-fg">
+                      <ScrambleText text={card.title} duration={500} />
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-fg-2 sm:text-[15px]">{card.body}</p>
+                  </div>
+                </div>
+              </motion.li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

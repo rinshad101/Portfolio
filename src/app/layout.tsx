@@ -3,9 +3,9 @@ import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { Preloader } from '@/components/animations/Preloader'
 import { ScrollProgress } from '@/components/animations/ScrollProgress'
-import { Footer } from '@/components/layout/Footer'
 import { Navbar } from '@/components/layout/Navbar'
 import { Providers } from '@/components/providers/Providers'
+import { BackToTop } from '@/components/ui/BackToTop'
 import { CustomCursor } from '@/components/ui/CustomCursor'
 import { activeSocials, profile, siteUrl } from '@/data/profile'
 import './globals.css'
@@ -14,15 +14,16 @@ const display = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grot
 const sans = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' })
 
-const title = `${profile.name} — ${profile.role}`
+const SITE_TITLE = 'Rinshad Portfolio'
+const title = SITE_TITLE
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: title, template: `%s — ${profile.name}` },
+  title: { default: SITE_TITLE, template: `%s — ${SITE_TITLE}` },
   description: profile.description,
   applicationName: `${profile.name} Portfolio`,
   authors: [{ name: profile.name }],
-  keywords: ['Software Engineer', 'Backend Developer', 'Java', 'Spring Boot', 'REST API', 'Microservices', 'React', 'Next.js'],
+  keywords: ['Software Engineer', 'Java Full Stack Developer', 'Java', 'Spring Boot', 'REST API', 'Microservices', 'React', 'Next.js'],
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
@@ -38,16 +39,16 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: '#07090F',
-  colorScheme: 'dark',
+  colorScheme: 'dark light',
   width: 'device-width',
   initialScale: 1,
 }
 
 /**
- * Runs before paint: marks JS as available and skips the preloader on deep links, for returning
+ * Runs before paint: marks JS as available, applies the saved light/dark theme, and skips the preloader on deep links, for returning
  * visitors (same session) or anyone who prefers reduced motion.
  */
-const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');try{var r=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(r||location.pathname!=='/'||sessionStorage.getItem('btc-intro-played')==='1'){d.dataset.intro='skip'}var a=localStorage.getItem('btc-accent');if(a==='cyan'||a==='green'){d.dataset.accent=a}}catch(e){}})();`
+const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');try{var r=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(r||location.pathname!=='/'||sessionStorage.getItem('btc-intro-played')==='1'){d.dataset.intro='skip'}if(localStorage.getItem('btc-theme')==='light'){d.dataset.theme='light'}var a=localStorage.getItem('btc-accent');if(a==='cyan'||a==='green'){d.dataset.accent=a}}catch(e){}})();`
 
 const personJsonLd = {
   '@context': 'https://schema.org',
@@ -86,7 +87,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main id="main" tabIndex={-1} className="outline-none">
             {children}
           </main>
-          <Footer />
+          <BackToTop />
         </Providers>
       </body>
     </html>
