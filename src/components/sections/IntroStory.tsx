@@ -1,12 +1,12 @@
 'use client'
 
 import { ArrowRight, Download, FastForward, RotateCcw, Volume2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { WORK_PATH, profile } from '@/data/profile'
 import { SILHOUETTE_PATH, SILHOUETTE_POINTS, SILHOUETTE_VIEWBOX } from '@/data/silhouettePath'
 import { MOTION_OK, MOTION_REDUCED, gsap, useGSAP } from '@/lib/animations'
-import { type IntroScore, type ScoreMarks, playIntroScore } from '@/lib/introScore'
+import { FINALE_BEAT, PROCESS_BEAT, type IntroScore, type ScoreMarks, playIntroScore } from '@/lib/introScore'
 import { canAutoplayAudio, getAudioContext, isSoundOn, probeAutoplay, subscribeSound, unlockAudio } from '@/lib/sound'
 import { useAppSelector } from '@/store/hooks'
 
@@ -61,6 +61,8 @@ function Chip({ children, className = '', attr }: { children: React.ReactNode; c
   )
 }
 
+const noopSubscribe = () => () => {}
+
 /* ─────────────────────────── Component ─────────────────────────── */
 
 export function IntroStory() {
@@ -73,6 +75,14 @@ export function IntroStory() {
   const [needsSound, setNeedsSound] = useState(false)
   const [ended, setEnded] = useState(false)
   const introDone = useAppSelector((s) => s.ui.introDone)
+  // False while hydrating, true after. The page can hydrate after the preloader has already flipped
+  // `introDone` (loading.tsx puts it in its own Suspense boundary), so anything rendered from `introDone`
+  // must wait for this or it won't match the server HTML.
+  const hydrated = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  )
 
   /* ── The intro plays like a short video once the preloader is done (~12s, skippable) ── */
   useGSAP(
@@ -195,37 +205,38 @@ export function IntroStory() {
             tl.to(q(`count-${i}`), { opacity: 0, duration: 0.15 }, at + 0.4)
           }
         })
-        tl.to(q('build'), { opacity: 0, duration: 0.25 }, beat(16) - 0.35)
+        tl.to(q('build'), { opacity: 0, duration: 0.25 }, beat(PROCESS_BEAT) - 0.35)
 
-        // How I work: steps slide across, each filling as it passes the centre.
-        tl.fromTo(q('process'), { opacity: 0 }, { opacity: 1, duration: 0.2 }, beat(16) - 0.15).fromTo(
+        // How I work: steps slide across, one lighting up per beat as it passes the centre.
+        const lastStep = beat(PROCESS_BEAT + STEPS.length - 1)
+        tl.fromTo(q('process'), { opacity: 0 }, { opacity: 1, duration: 0.2 }, beat(PROCESS_BEAT) - 0.15).fromTo(
           q('process-row'),
           { x: () => window.innerWidth * 0.1 },
           {
             x: (_: number, el: Element) => -((el as HTMLElement).scrollWidth - window.innerWidth * 0.55),
-            duration: 1.75,
+            duration: lastStep + 0.45 - (beat(PROCESS_BEAT) - 0.15),
             ease: 'none',
           },
-          beat(16) - 0.15,
+          beat(PROCESS_BEAT) - 0.15,
         )
 
         STEPS.forEach((_, i) => {
-          const at = beat(16 + i * 0.5)
+          const at = beat(PROCESS_BEAT + i)
           tl.to(
             q(`step-${i}`),
             {
               backgroundColor: accent,
               color: '#ffffff',
               borderColor: accent,
-              duration: 0.15,
+              duration: 0.25,
             },
             at,
           )
         })
-        tl.to(q('process'), { opacity: 0, duration: 0.2 }, beat(18.75))
+        tl.to(q('process'), { opacity: 0, duration: 0.25 }, lastStep + 0.45)
 
         // Finale — lands on the strongest hit.
-        tl.fromTo(q('finale'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, beat(20) - 0.35)
+        tl.fromTo(q('finale'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, beat(FINALE_BEAT) - 0.35)
           .fromTo(
             q('finale-char'),
             { opacity: 0, y: byHeight(0.6), filter: 'blur(10px)' },
@@ -237,9 +248,9 @@ export function IntroStory() {
               stagger: 0.035,
               ease: 'expo.out',
             },
-            beat(20) - 0.35, // lands on the final hit at beat 20
+            beat(FINALE_BEAT) - 0.35, // lands on the final hit
           )
-          .fromTo(q('finale-item'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.08 }, beat(20) + 0.1)
+          .fromTo(q('finale-item'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.08 }, beat(FINALE_BEAT) + 0.1)
 
         // Scenes play slightly faster than authored: ≈10s of story after a ≈2s opening.
         tl.timeScale(TIME_SCALE)
@@ -636,7 +647,7 @@ export function IntroStory() {
         </div>
 
         {/* Player control: skip while playing, replay once finished */}
-        {introDone && (
+        {introDone && hydrated && (
           // Frosted pill so the controls stay readable over the photo and the dark scene.
           <div
             data-intro-controls

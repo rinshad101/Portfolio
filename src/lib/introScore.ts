@@ -20,6 +20,10 @@ export interface ScoreMarks {
 }
 
 const BEAT = 0.5
+
+/** "How I work" steps light up one per beat from PROCESS_BEAT; the finale lands on FINALE_BEAT. Shared with IntroStory. */
+export const PROCESS_BEAT = 16
+export const FINALE_BEAT = 22
 const STEP = BEAT / 4
 
 // A natural minor, as Hz.
@@ -309,13 +313,14 @@ export function playIntroScore(marks: ScoreMarks, from = 0): IntroScore | null {
   // Back in: "Building…" words climb a little melody, one per beat.
   bar(12, A1)
   ;[A4, C5, E5, A5].forEach((f, i) => at(beat(12 + i), (t) => blip(t, f, 0.07, 0.18, 'triangle', 0.35)))
-  at(beat(15.6), (t) => whoosh(t, 0.45, 0.16)) // process row slides in
-  bar(16, F1, { hats: 'busy', until: 12 }) // stops a beat early → space before the finale
-  ;[A5, C5 * 2, D5 * 2, E5 * 2, G5 * 2].forEach((f, i) => at(beat(16 + i * 0.5), (t) => blip(t, f, 0.045, 0.08, 'sine', 0.3)))
+  at(beat(PROCESS_BEAT - 0.4), (t) => whoosh(t, 0.45, 0.16)) // process row slides in
+  bar(PROCESS_BEAT, F1)
+  bar(PROCESS_BEAT + 4, A1, { hats: 'busy', until: 4 }) // stops after one beat → space before the finale
+  ;[A5, C5 * 2, D5 * 2, E5 * 2, G5 * 2].forEach((f, i) => at(beat(PROCESS_BEAT + i), (t) => blip(t, f, 0.06, 0.14, 'sine', 0.35)))
 
-  // Silence, a riser, and the finale lands on beat 20.
-  at(beat(19), (t) => riser(t, BEAT * 2, 0.16))
-  at(beat(20), (t) => {
+  // Silence, a riser, and the finale lands on its beat.
+  at(beat(FINALE_BEAT - 1), (t) => riser(t, BEAT, 0.16))
+  at(beat(FINALE_BEAT), (t) => {
     impact(t)
     pad(t, 3.2, [A3, E4, B4, C5], 0.04, [1800, 400])
   })
