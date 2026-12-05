@@ -5,12 +5,14 @@ import { AnimatePresence, motion } from 'motion/react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { GlitchLogo } from '@/components/ui/GlitchLogo'
 import { MagneticButton } from '@/components/ui/MagneticButton'
-import { navItems, profile, type SectionId } from '@/data/profile'
+import { ThemeToggle } from '@/components/ui/ThemeToggle'
+import { WORK_PATH, navItems, profile, sectionHref, type SectionId } from '@/data/profile'
 import { cn } from '@/lib/utils'
 
 function useActiveSection(enabled: boolean): SectionId {
-  const [active, setActive] = useState<SectionId>('home')
+  const [active, setActive] = useState<SectionId>('about')
   useEffect(() => {
     if (!enabled) return
     const sections = navItems
@@ -32,14 +34,16 @@ function useActiveSection(enabled: boolean): SectionId {
 
 export function Navbar() {
   const pathname = usePathname()
-  const isHome = pathname === '/'
-  const active = useActiveSection(isHome)
+  const onWork = pathname === WORK_PATH
+  const observed = useActiveSection(onWork)
+  // The intro page is "Home"; on /work the active item follows the section in view.
+  const active: SectionId | null = onWork ? observed : pathname === '/' ? 'home' : null
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
 
-  const href = (id: SectionId) => (isHome ? `#${id}` : `/#${id}`)
+  const href = (id: SectionId) => sectionHref(id, onWork)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -91,14 +95,14 @@ export function Navbar() {
         aria-label="Primary"
         className={cn(
           'mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl border px-3 pl-4 transition-[background-color,border-color,box-shadow] duration-500 sm:h-[3.75rem]',
-          scrolled || open
-            ? 'border-line bg-bg/70 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.8)] backdrop-blur-xl'
-            : 'border-transparent bg-transparent',
+          // Always a solid glass bar: the intro stage is light, so a transparent nav would be unreadable.
+          'border-line bg-bg/80 backdrop-blur-xl',
+          (scrolled || open) && 'shadow-[0_20px_50px_-20px_rgb(var(--shadow-rgb)/0.6)]',
         )}
       >
         <Link href="/" className="group flex items-center gap-2.5" aria-label={`${profile.name} — home`}>
-          <span className="grid h-8 w-8 place-items-center rounded-lg border border-line bg-surface font-mono text-xs font-semibold text-fg transition-colors group-hover:border-accent/60">
-            {profile.initials}
+          <span className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-bg transition-colors group-hover:border-accent/60">
+            <GlitchLogo className="h-5 w-5" />
           </span>
           <span className="hidden font-mono text-xs text-fg-2 sm:inline">
             ~/<span className="text-fg">portfolio</span>
@@ -107,7 +111,7 @@ export function Navbar() {
 
         <ul className="hidden items-center gap-1 lg:flex">
           {navItems.map((item) => {
-            const isActive = isHome && active === item.id
+            const isActive = active === item.id
             return (
               <li key={item.id} className="relative">
                 <a
@@ -134,6 +138,7 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <div className="hidden sm:block">
             <MagneticButton href={href('contact')} className="min-h-10 px-5" strength={0.25}>
               Let&apos;s talk

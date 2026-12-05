@@ -1,8 +1,8 @@
 # Beyond the Code — Developer Portfolio
 
-A futuristic, production-ready developer portfolio: premium minimalism, a lightweight 3D hero, cinematic scroll choreography and a fully interactive (sandboxed) developer terminal.
+A futuristic, production-ready developer portfolio: premium minimalism, a short auto-playing story intro on `/`, and the full portfolio on its own `/work` page.
 
-**Stack:** Next.js 16 (App Router, Turbopack) · React 19 · TypeScript (strict) · Tailwind CSS v4 · GSAP + ScrollTrigger + SplitText · Motion for React · Three.js + React Three Fiber + Drei · Redux Toolkit · Zod · Lucide icons
+**Stack:** Next.js 16 (App Router, Turbopack) · React 19 · TypeScript (strict) · Tailwind CSS v4 · GSAP + ScrollTrigger + SplitText · Motion for React · Redux Toolkit · Zod · Lucide icons
 
 ---
 
@@ -40,7 +40,7 @@ All personal content lives in **`src/data/`** — no personal data is hardcoded 
 
 Notes:
 
-- **Social links with an empty `href` are hidden everywhere** (navbar, footer, contact, terminal), so there are never broken placeholder links.
+- **Social links with an empty `href` are hidden everywhere** (navbar, contact), so there are never broken placeholder links.
 - Set `githubUsername` to show your live public repositories in the "Building in Public" section. Without it, curated projects are shown instead.
 - Colours, fonts and spacing are design tokens in `src/app/globals.css` (`@theme`).
 
@@ -84,15 +84,14 @@ src/
 │   ├── opengraph-image.tsx    # Generated social preview image
 │   └── sitemap.ts · robots.ts · icon.svg · not-found.tsx
 ├── components/
-│   ├── layout/                # Navbar (+ accessible mobile overlay), Footer
-│   ├── sections/              # Hero, About, Projects, Skills, Experience, Terminal, GitHub, Contact
-│   ├── three/                 # HeroScene (R3F), HeroVisual (capability gate), HeroFallback (SVG)
+│   ├── layout/                # Navbar (+ accessible mobile overlay)
+│   ├── sections/              # IntroStory, About, Projects, Skills, Experience, GitHub, Contact
 │   ├── animations/            # Preloader, Reveal, SplitHeading, ScrollProgress
 │   ├── ui/                    # MagneticButton, ProjectCard, BentoCard, ContactForm, CustomCursor…
 │   └── providers/             # Redux store + MotionConfig + accent sync
 ├── data/                      # ← all editable content
-├── hooks/                     # useMediaQuery, useReducedMotion, useTerminal
-├── lib/                       # animations (GSAP setup), terminalCommands, contactSchema, github
+├── hooks/                     # useMediaQuery, useReducedMotion
+├── lib/                       # animations (GSAP setup), contactSchema, github
 ├── store/                     # Redux Toolkit store (intro state, accent theme)
 └── types/
 ```
@@ -105,37 +104,26 @@ Each library owns distinct elements — no element is animated by two libraries.
 
 **GSAP** (precise sequencing and scroll storytelling)
 - Preloader: terminal boot lines → progress bar → "BEYOND THE CODE." reveal → slide-away (≈2.6s, once per session, hard 5s timeout, skipped on deep links and for reduced motion).
-- Hero entrance: availability pill → masked line-by-line heading → copy → staggered CTAs → 3D object → scroll cue.
+- Story intro (`IntroStory.tsx`): a ~18s auto-playing timeline with Skip / Replay: HELLO in a design-tool selection frame → pen tool draws the silhouette (`src/data/silhouettePath.ts`) and fills it → name flies in → role with annotations → giant </> → dark "Dev mode" toggle → "Building …" rotating words → How I work → summary card → finale with CTAs ("Explore My Work" opens `/work`).
 - Masked word reveals on every section heading (SplitText keeps an `aria-label` for screen readers).
 - Experience timeline: scrubbed line fill + milestone dots (ScrollTrigger).
 - About: scrubbed parallax on the decorative ring.
 
 **Motion for React** (UI and micro-interactions)
-- Viewport fade-ups, magnetic buttons, 3D tilt + pointer spotlight on project cards, bento hover elevation, animated nav indicator (`layoutId`), mobile menu stagger, terminal output, copy-email feedback, custom cursor, scroll progress bar.
+- Viewport fade-ups, magnetic buttons, 3D tilt + pointer spotlight on project cards, bento hover elevation, animated nav indicator (`layoutId`), mobile menu stagger, copy-email feedback, custom cursor, scroll progress bar.
 
-**React Three Fiber**
-- Glass processor core: translucent package, emissive die and circuit traces, instanced pins, wireframe energy core, orbit ring, glow halo and a slow particle field. Damped pointer response and idle rotation; scales in after the intro; stops rendering when off-screen; DPR capped at 1.75.
+**Story intro details**
+- Text crossing the silhouette uses `mix-blend-mode: difference` so it inverts. All moving offsets are measured pixel values (percent transforms get baked in when ScrollTrigger re-measures a pin), recalculated on resize via `invalidateOnRefresh`. Only the silhouette outline is published, not the photo.
 
-**Reduced motion** is honoured globally: CSS durations collapse, GSAP animations live inside `gsap.matchMedia('(prefers-reduced-motion: no-preference)')`, Motion uses `<MotionConfig reducedMotion="user">`, and the 3D scene is replaced with a static SVG.
-
----
-
-## The terminal
-
-`help · about · skills · projects · experience · contact · github · resume · whoami · clear · theme [purple|cyan|green] · neofetch`
-
-- ↑/↓ history, Tab autocomplete, Ctrl+L clear, tap-friendly quick-command chips.
-- Commands are looked up in a typed, fixed registry (`src/lib/terminalCommands.ts`). Input is never evaluated; output is structured data rendered by React (auto-escaped).
-- `github` / `resume` print a link the visitor must click — nothing opens automatically.
-- `theme` changes the site-wide accent colour (stored in Redux, persisted per visitor).
+**Reduced motion** is honoured globally: CSS durations collapse, GSAP animations live inside `gsap.matchMedia('(prefers-reduced-motion: no-preference)')`, Motion uses `<MotionConfig reducedMotion="user">`, and the story intro is replaced by its static finale screen (no playback).
 
 ---
 
 ## Performance & accessibility notes
 
-- Three.js is code-split and only downloaded on desktop (≥1024px) with WebGL available and motion allowed; everyone else gets an inline SVG.
+- No WebGL, canvas or 3D library: the hero effects are CSS and GSAP only, so they cost almost nothing on any device.
 - Fonts via `next/font` (self-hosted, `display: swap`); project mockups are pure markup (no image downloads).
-- Semantic landmarks, one `h1` per page, skip link, visible focus rings, labelled form fields with inline errors, `role="log"` live region for the terminal, focus-trapped mobile menu with Escape + focus restore, 44px touch targets.
+- Semantic landmarks, one `h1` per page, skip link, visible focus rings, labelled form fields with inline errors, focus-trapped mobile menu with Escape + focus restore, 44px touch targets.
 - The custom cursor is decorative and never hides the native cursor; it is disabled on touch devices.
 
 ---
@@ -145,5 +133,4 @@ Each library owns distinct elements — no element is animated by two libraries.
 - **Content is placeholder.** Name, bio, projects, experience and resume must be replaced before publishing.
 - **Contact form delivery** requires a Resend account and a verified sender domain.
 - **Rate limiting** in the contact route is in-memory (per server instance). For strict limits on serverless, swap in a shared store such as Upstash Redis.
-- The R3F runtime logs a `THREE.Clock is deprecated` warning from inside the library; it is harmless and should disappear with a future R3F release.
-- Accent theme switching applies to CSS-driven colours and the 3D scene; the generated OG image always uses the default purple.
+- Accent theme switching applies to all CSS-driven colours; the generated OG image always uses the default purple.

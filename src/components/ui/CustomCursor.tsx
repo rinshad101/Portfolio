@@ -28,7 +28,7 @@ export function CustomCursor() {
       x.set(e.clientX)
       y.set(e.clientY)
       setVisible(true)
-      const target = e.target as Element | null
+      const target = e.target instanceof Element ? e.target : null
       const view = target?.closest('[data-cursor="view"]')
       const link = target?.closest('a, button, input, textarea, [role="button"]')
       setState(view ? 'view' : link ? 'link' : 'default')

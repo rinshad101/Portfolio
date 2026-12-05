@@ -53,7 +53,7 @@ export async function GitHub() {
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="eyebrow flex items-center gap-3">
-              <span className="text-accent">06</span>
+              <span className="text-accent">05</span>
               <span className="h-px w-10 bg-line" />
               Open Source
             </p>

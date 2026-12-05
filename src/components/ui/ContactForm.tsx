@@ -101,9 +101,9 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
                   <label htmlFor={id} className="mb-2 block font-mono text-xs uppercase tracking-[0.14em] text-fg-2">
                     {f.label}
                   </label>
-                  {f.textarea ? <textarea rows={5} maxLength={2000} {...common} /> : <input type={f.type ?? 'text'} {...common} />}
+                  {f.textarea ? <textarea rows={4} maxLength={2000} {...common} /> : <input type={f.type ?? 'text'} {...common} />}
                   {err && (
-                    <p id={`${id}-error`} className="mt-1.5 text-xs text-[#fca5a5]">
+                    <p id={`${id}-error`} className="mt-1.5 text-xs text-[#fca5a5] light:text-[#b91c1c]">
                       {err}
                     </p>
                   )}
@@ -118,7 +118,7 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
             </div>
 
             {status === 'error' && (
-              <p role="alert" className="rounded-xl border border-[#f87171]/40 bg-[#f87171]/10 px-4 py-3 text-sm text-[#fecaca]">
+              <p role="alert" className="rounded-xl border border-[#f87171]/40 bg-[#f87171]/10 px-4 py-3 text-sm text-[#fecaca] light:text-[#b91c1c]">
                 {serverMessage}{' '}
                 <a href={`mailto:${fallbackEmail}`} className="underline underline-offset-2">
                   Email me directly

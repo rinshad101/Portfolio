@@ -25,15 +25,13 @@ export default function OpengraphImage() {
           {'> '}
           {profile.brand.toUpperCase()}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ fontSize: 104, fontWeight: 800, lineHeight: 0.95, letterSpacing: -4 }}>ENGINEERING</div>
-          <div style={{ display: 'flex', fontSize: 104, fontWeight: 800, lineHeight: 0.95, letterSpacing: -4 }}>
-            THE&nbsp;<span style={{ color: '#8B5CF6' }}>FUTURE.</span>
-          </div>
+        <div style={{ display: 'flex', fontSize: 150, fontWeight: 800, lineHeight: 0.95, letterSpacing: -6 }}>
+          {profile.name.toUpperCase().split(' ').slice(0, -1).join(' ')}&nbsp;
+          <span style={{ color: '#67E8F9' }}>{profile.name.toUpperCase().split(' ').slice(-1)[0]}</span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 28, color: '#A0A9BC' }}>
-          <span>{profile.name}</span>
           <span>{profile.headline}</span>
+          <span>{profile.location}</span>
         </div>
       </div>
     ),

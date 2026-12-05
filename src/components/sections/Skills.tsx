@@ -1,6 +1,6 @@
 import { Reveal } from '@/components/animations/Reveal'
 import { SplitHeading } from '@/components/animations/SplitHeading'
-import { BentoCard } from '@/components/ui/BentoCard'
+import { SkillsExplorer } from '@/components/ui/SkillsExplorer'
 import { skills } from '@/data/skills'
 
 export function Skills() {
@@ -25,11 +25,9 @@ export function Skills() {
           </Reveal>
         </div>
 
-        <ul className="mt-14 grid gap-4 md:grid-cols-2 lg:mt-20 lg:grid-cols-3 lg:gap-5">
-          {skills.map((group, i) => (
-            <BentoCard key={group.id} group={group} index={i} />
-          ))}
-        </ul>
+        <Reveal y={40}>
+          <SkillsExplorer groups={skills} />
+        </Reveal>
       </div>
     </section>
   )

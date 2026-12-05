@@ -9,7 +9,7 @@ import { activeSocials, profile } from '@/data/profile'
 
 export function Contact() {
   return (
-    <section id="contact" aria-labelledby="contact-title" className="section-y relative overflow-hidden">
+    <section id="contact" aria-labelledby="contact-title" className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden pb-12 pt-[calc(var(--nav-h)+3rem)] lg:pb-16 [@media(max-height:860px)]:pb-6 [@media(max-height:860px)]:pt-[calc(var(--nav-h)+1.25rem)]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="animate-drift absolute bottom-[-30%] left-1/2 h-[50rem] w-[80rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(var(--accent-rgb)/0.2),transparent)]" />
         <div className="perspective-grid absolute inset-0 opacity-30" />
@@ -17,16 +17,16 @@ export function Contact() {
 
       <div className="container-x">
         <p className="eyebrow flex items-center gap-3">
-          <span className="text-accent">07</span>
+          <span className="text-accent">06</span>
           <span className="h-px w-10 bg-line" />
           Contact
         </p>
-        <SplitHeading id="contact-title" className="mt-6 text-[clamp(2.75rem,1rem+7.5vw,8rem)] font-bold leading-[0.9] tracking-[-0.055em]">
+        <SplitHeading id="contact-title" className="mt-5 text-[clamp(2.75rem,1rem+5.5vw,6.5rem)] [@media(max-height:860px)]:mt-3 [@media(min-width:1024px)_and_(max-height:860px)]:text-[clamp(2.75rem,1rem+3.6vw,4.5rem)] font-bold leading-[0.9] tracking-[-0.055em]">
           LET&apos;S BUILD <br />
           <span className="text-gradient">SOMETHING GREAT.</span>
         </SplitHeading>
 
-        <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
+        <div className="mt-10 grid grid-cols-1 gap-12 lg:mt-12 [@media(max-height:860px)]:lg:mt-7 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
           <div>
             <Reveal>
               <p className="max-w-md text-lg leading-relaxed text-fg-2">

@@ -3,7 +3,7 @@ import type { ProjectVisualKind } from '@/types'
 /** Illustrative product mockups — pure markup, no images to download. */
 function BrowserFrame({ url, children }: { url: string; children: React.ReactNode }) {
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-bg/90 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)]">
+    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-bg/90 shadow-[0_30px_80px_-30px_rgb(var(--shadow-rgb)/0.7)]">
       <div className="flex items-center gap-3 border-b border-line px-3 py-2">
         <div className="flex gap-1" aria-hidden="true">
           <span className="h-2 w-2 rounded-full bg-line" />

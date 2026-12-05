@@ -10,8 +10,8 @@ export const profile: Profile = {
   name: 'Rinshad KK',
   initials: 'R',
   role: 'Java Full Stack Developer',
-  headline: 'Java Full Stack Developer / Backend Engineer',
-  positioning: 'Java Full Stack Developer | Backend Engineer | Building Scalable Digital Systems',
+  headline: 'Java Full Stack Developer',
+  positioning: 'Java Full Stack Developer | Building Scalable Digital Systems',
   brand: 'Beyond the Code.',
   tagline: 'Engineering the Future. One Line at a Time.',
   heroIntro:
@@ -81,3 +81,8 @@ export const navItems = [
 ] as const
 
 export type SectionId = (typeof navItems)[number]['id']
+
+/** The intro lives on `/`; every other section lives on the `/work` page. */
+export const WORK_PATH = '/work'
+export const sectionHref = (id: SectionId, onWorkPage = false) =>
+  id === 'home' ? '/' : onWorkPage ? `#${id}` : `${WORK_PATH}#${id}`

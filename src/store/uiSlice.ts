@@ -4,7 +4,7 @@ import type { Accent } from '@/types'
 export interface UiState {
   /** True once the preloader has finished (or was skipped); gates the hero entrance. */
   introDone: boolean
-  /** Accent theme, switchable from the terminal `theme` command. */
+  /** Accent theme (persisted per visitor). */
   accent: Accent
 }
 
