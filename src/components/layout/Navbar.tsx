@@ -9,7 +9,7 @@ import { GlitchLogo } from '@/components/ui/GlitchLogo'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { SoundToggle } from '@/components/ui/SoundToggle'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
-import { WORK_PATH, navItems, profile, sectionHref, type SectionId } from '@/data/profile'
+import { INTRO_PATH, WORK_PATH, navItems, profile, sectionHref, type SectionId } from '@/data/profile'
 import { cn } from '@/lib/utils'
 
 function useActiveSection(enabled: boolean): SectionId {
@@ -36,15 +36,24 @@ function useActiveSection(enabled: boolean): SectionId {
 export function Navbar() {
   const pathname = usePathname()
   const onWork = pathname === WORK_PATH
+  // The work page and its case studies are styled as anime episodes.
+  const anime = onWork || pathname === INTRO_PATH || pathname.startsWith('/projects/')
   const observed = useActiveSection(onWork)
   // The intro page is "Home"; on /work the active item follows the section in view.
-  const active: SectionId | null = onWork ? observed : pathname === '/' ? 'home' : null
+  const active: SectionId | null = onWork ? observed : pathname === '/' ? 'home' : pathname === INTRO_PATH ? 'home' : null
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
 
   const href = (id: SectionId) => sectionHref(id, onWork)
+
+  // Flag <html> so the page-wide palette switches to red-on-black.
+  useEffect(() => {
+    const root = document.documentElement
+    if (anime) root.dataset.anime = 'on'
+    else delete root.dataset.anime
+  }, [anime])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -95,9 +104,9 @@ export function Navbar() {
       <nav
         aria-label="Primary"
         className={cn(
-          'mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl border px-3 pl-4 transition-[background-color,border-color,box-shadow] duration-500 sm:h-[3.75rem]',
+          'mx-auto flex h-14 max-w-6xl items-center justify-between border px-3 pl-4 transition-[background-color,border-color,box-shadow] duration-500 sm:h-[3.75rem]',
           // Always a solid glass bar: the intro stage is light, so a transparent nav would be unreadable.
-          'border-line bg-bg/80 backdrop-blur-xl',
+          anime ? 'border-white/10 bg-black/85 shadow-[0_2px_0_#FF2D3D] backdrop-blur-xl' : 'rounded-2xl border-line bg-bg/80 backdrop-blur-xl',
           (scrolled || open) && 'shadow-[0_20px_50px_-20px_rgb(var(--shadow-rgb)/0.6)]',
         )}
       >
@@ -105,9 +114,16 @@ export function Navbar() {
           <span className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-bg transition-colors group-hover:border-accent/60">
             <GlitchLogo className="h-5 w-5" />
           </span>
-          <span className="hidden font-mono text-xs text-fg-2 sm:inline">
-            ~/<span className="text-fg">portfolio</span>
-          </span>
+          {anime ? (
+            <span className="hidden items-baseline gap-2 sm:flex">
+              <span className="font-display text-sm font-bold tracking-[0.2em] text-[#FF2D3D]">リンシャド</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-fg-2">Portfolio</span>
+            </span>
+          ) : (
+            <span className="hidden font-mono text-xs text-fg-2 sm:inline">
+              ~/<span className="text-fg">portfolio</span>
+            </span>
+          )}
         </Link>
 
         <ul className="hidden items-center gap-1 lg:flex">
@@ -119,8 +135,9 @@ export function Navbar() {
                   href={href(item.id)}
                   aria-current={isActive ? 'true' : undefined}
                   className={cn(
-                    'relative z-10 block rounded-full px-4 py-2 text-sm transition-colors',
-                    isActive ? 'text-fg' : 'text-fg-2 hover:text-fg',
+                    'relative z-10 block px-4 py-2 text-sm transition-colors',
+                    anime ? 'font-mono text-xs font-bold uppercase tracking-[0.15em]' : 'rounded-full',
+                    isActive ? (anime ? 'text-white' : 'text-fg') : 'text-fg-2 hover:text-fg',
                   )}
                 >
                   {item.label}
@@ -129,7 +146,10 @@ export function Navbar() {
                   <motion.span
                     layoutId="nav-active"
                     aria-hidden="true"
-                    className="absolute inset-0 rounded-full border border-line bg-elevated/70"
+                    className={cn(
+                      'absolute inset-0',
+                      anime ? 'bg-[#FF2D3D] [clip-path:polygon(8px_0,100%_0,calc(100%-8px)_100%,0_100%)]' : 'rounded-full border border-line bg-elevated/70',
+                    )}
                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                   />
                 )}
@@ -144,8 +164,12 @@ export function Navbar() {
           </div>
           <ThemeToggle />
           <div className="hidden sm:block">
-            <MagneticButton href={href('contact')} className="min-h-10 px-5" strength={0.25}>
-              Let&apos;s talk
+            <MagneticButton
+              href={href('contact')}
+              className={cn('min-h-10 px-5', anime && 'rounded-none! bg-white! font-mono text-xs font-bold uppercase tracking-[0.15em] text-black! [clip-path:polygon(8px_0,100%_0,calc(100%-8px)_100%,0_100%)]')}
+              strength={0.25}
+            >
+              {anime ? 'Team up' : <>Let&apos;s talk</>}
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-green" />
             </MagneticButton>
           </div>
@@ -156,7 +180,7 @@ export function Navbar() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface/60 text-fg lg:hidden"
+            className={cn('grid h-11 w-11 place-items-center border border-line bg-surface/60 text-fg lg:hidden', anime ? 'border-white/15 bg-black' : 'rounded-xl')}
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -203,8 +227,8 @@ export function Navbar() {
                     onClick={() => setOpen(false)}
                     className="flex items-baseline gap-4 py-2 font-display text-[clamp(2.25rem,11vw,3.5rem)] font-semibold tracking-tight text-fg"
                   >
-                    <span className="font-mono text-xs text-muted">{String(i + 1).padStart(2, '0')}</span>
-                    {item.label}
+                    <span className={cn('font-mono text-xs', anime ? 'text-[#FF2D3D]' : 'text-muted')}>{String(i + 1).padStart(2, '0')}</span>
+                    <span className={cn(anime && 'font-bold uppercase [text-shadow:3px_3px_0_#FF2D3D]')}>{item.label}</span>
                   </a>
                 </motion.li>
               ))}

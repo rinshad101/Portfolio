@@ -1,5 +1,5 @@
-import { IntroStory } from '@/components/sections/IntroStory'
+import { IntroChooser } from '@/components/sections/IntroChooser'
 
 export default function HomePage() {
-  return <IntroStory />
+  return <IntroChooser />
 }

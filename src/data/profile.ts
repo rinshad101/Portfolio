@@ -82,7 +82,10 @@ export const navItems = [
 
 export type SectionId = (typeof navItems)[number]['id']
 
-/** The intro lives on `/`; every other section lives on the `/work` page. */
+/** Home (`/`) lets the visitor pick the professional intro or the anime opening (`/intro`); every other section lives on the `/work` page. */
 export const WORK_PATH = '/work'
+export const INTRO_PATH = '/intro'
+/** Set by the Home chooser right before it opens the anime intro, so it skips its start screen and plays at once. */
+export const ANIME_AUTOSTART_KEY = 'btc-anime-autostart'
 export const sectionHref = (id: SectionId, onWorkPage = false) =>
   id === 'home' ? '/' : onWorkPage ? `#${id}` : `${WORK_PATH}#${id}`
