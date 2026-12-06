@@ -772,3 +772,99 @@ html.js [data-hero-reveal] {
   from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0%)); }
   to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0%)); }
 }
+
+/* ───────────────────────── Professional details page ─────────────────────────
+   /professional and its case studies match the classic intro: a light #ECECEF canvas,
+   near-black ink, the accent colour for design-tool chips and selection frames. */
+.pro-scope,
+:root[data-pro] {
+  --color-bg: #ececef;
+  --color-bg-2: #e3e3e8;
+  --color-surface: #ffffff;
+  --color-elevated: #f4f4f6;
+  --color-fg: #0e0e11;
+  --color-fg-2: #4b4b55;
+  --color-muted: #6b6b76;
+  --color-line: #d4d4db;
+  --color-blue: #0284c7;
+  --color-cyan: #0891b2;
+  --color-green: #15803d;
+  --surface-from: 255 255 255;
+  --surface-to: 248 248 250;
+  --surface-alpha: 0.92;
+  --grid-line: 14 14 17;
+  --scanline: 14 14 17;
+  --shadow-rgb: 60 60 72;
+  /* Professional-only roles: cards, sunken wells, the solid "ink" button and the canvas grid. */
+  --pro-card: #ffffff;
+  --pro-sunk: #f4f4f6;
+  --pro-ink: #0e0e11;
+  --pro-ink-fg: #ffffff;
+  --pro-grid: 14 14 17 / 0.06;
+  color-scheme: light;
+}
+/* Dark mode for the professional side only (its own toggle, stored as btc-pro-theme).
+   It uses the classic intro's dark scene (#0B0B0F) as the canvas. */
+:root[data-pro][data-pro-theme="dark"],
+:root[data-pro-theme="dark"] .pro-scope {
+  --color-bg: #0b0b0f;
+  --color-bg-2: #121218;
+  --color-surface: #15151c;
+  --color-elevated: #1c1c24;
+  --color-fg: #f5f5f7;
+  --color-fg-2: #a9a9b6;
+  --color-muted: #7c7c8a;
+  --color-line: #2a2a34;
+  --color-blue: #38bdf8;
+  --color-cyan: #67e8f9;
+  --color-green: #4ade80;
+  --surface-from: 26 26 34;
+  --surface-to: 18 18 24;
+  --surface-alpha: 0.9;
+  --grid-line: 255 255 255;
+  --scanline: 255 255 255;
+  --shadow-rgb: 0 0 0;
+  --pro-card: #141419;
+  --pro-sunk: #0f0f13;
+  --pro-ink: #f5f5f7;
+  --pro-ink-fg: #0e0e11;
+  --pro-grid: 255 255 255 / 0.05;
+  color-scheme: dark;
+}
+.pro-scope {
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+/* The canvas grid behind the classic intro. */
+.pro-grid {
+  background-image:
+    linear-gradient(rgb(var(--pro-grid)) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--pro-grid)) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+/* Selection frame: hover a card and its frame and handles appear, like picking a layer in a design tool. */
+.pro-frame {
+  position: relative;
+}
+.pro-frame__box {
+  pointer-events: none;
+  position: absolute;
+  inset: -6px;
+  border: 1px solid var(--accent);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.pro-frame:hover .pro-frame__box,
+.pro-frame:focus-within .pro-frame__box,
+.pro-frame--on .pro-frame__box {
+  opacity: 1;
+}
+.pro-frame__handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--accent);
+  background: #fff;
+  transform: translate(-50%, -50%);
+}

@@ -9,7 +9,7 @@ import { GlitchLogo } from '@/components/ui/GlitchLogo'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { SoundToggle } from '@/components/ui/SoundToggle'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
-import { INTRO_PATH, WORK_PATH, navItems, profile, sectionHref, type SectionId } from '@/data/profile'
+import { CRAZY_PATH, INTRO_PATH, PRO_PATH, isCrazyPath, isProPath, navItems, profile, sectionHref, type SectionId } from '@/data/profile'
 import { cn } from '@/lib/utils'
 
 function useActiveSection(enabled: boolean): SectionId {
@@ -35,18 +35,20 @@ function useActiveSection(enabled: boolean): SectionId {
 
 export function Navbar() {
   const pathname = usePathname()
-  const onWork = pathname === WORK_PATH
-  // The work page and its case studies are styled as anime episodes.
-  const anime = onWork || pathname === INTRO_PATH || pathname.startsWith('/projects/')
-  const observed = useActiveSection(onWork)
-  // The intro page is "Home"; on /work the active item follows the section in view.
-  const active: SectionId | null = onWork ? observed : pathname === '/' ? 'home' : pathname === INTRO_PATH ? 'home' : null
+  // Both details pages (professional and crazy) are long pages whose nav follows the section in view.
+  const onDetails = pathname === PRO_PATH || pathname === CRAZY_PATH
+  // The crazy side (its intro, /work and its case studies) is styled as anime episodes.
+  const anime = isCrazyPath(pathname)
+  // The professional side matches the classic intro: light, design-tool style.
+  const pro = isProPath(pathname)
+  const observed = useActiveSection(onDetails)
+  const active: SectionId | null = onDetails ? observed : pathname === '/' || pathname === INTRO_PATH ? 'home' : null
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
 
-  const href = (id: SectionId) => sectionHref(id, onWork)
+  const href = (id: SectionId) => sectionHref(id, pathname)
 
   // Flag <html> so the page-wide palette switches to red-on-black.
   useEffect(() => {
@@ -54,6 +56,12 @@ export function Navbar() {
     if (anime) root.dataset.anime = 'on'
     else delete root.dataset.anime
   }, [anime])
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (pro) root.dataset.pro = 'on'
+    else delete root.dataset.pro
+  }, [pro])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -119,6 +127,14 @@ export function Navbar() {
               <span className="font-display text-sm font-bold tracking-[0.2em] text-[#FF2D3D]">リンシャド</span>
               <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-fg-2">Portfolio</span>
             </span>
+          ) : pro ? (
+            <span className="hidden items-center gap-2 sm:flex">
+              <span className="font-display text-sm font-bold tracking-tight text-fg">
+                {profile.name.split(' ')[0]}
+                <span className="text-accent">.</span>
+              </span>
+              <span className="rounded-[4px] bg-accent px-1.5 py-0.5 font-mono text-[10px] leading-none text-white">Portfolio</span>
+            </span>
           ) : (
             <span className="hidden font-mono text-xs text-fg-2 sm:inline">
               ~/<span className="text-fg">portfolio</span>
@@ -162,7 +178,8 @@ export function Navbar() {
           <div className="hidden md:block">
             <SoundToggle />
           </div>
-          <ThemeToggle />
+          {/* The crazy side is always dark; the professional side has its own light/dark switch. */}
+          {!anime && <ThemeToggle key={pro ? 'pro' : 'site'} scope={pro ? 'pro' : 'site'} />}
           <div className="hidden sm:block">
             <MagneticButton
               href={href('contact')}

@@ -3,8 +3,8 @@ import { AnimeOpening } from '@/components/sections/AnimeOpening'
 import { profile } from '@/data/profile'
 
 export const metadata: Metadata = {
-  title: 'Intro',
-  description: `An anime-style opening for ${profile.name} — ${profile.headline}.`,
+  title: 'Crazy Intro',
+  description: `The crazy intro — an anime-style opening for ${profile.name} — ${profile.headline}.`,
   alternates: { canonical: '/intro' },
 }
 

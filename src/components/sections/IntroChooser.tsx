@@ -86,11 +86,11 @@ export function IntroChooser() {
         or
       </div>
 
-      {/* ── Crazy anime ── */}
+      {/* ── Crazy ── */}
       <button
         type="button"
         onClick={playAnime}
-        aria-label="Play the crazy anime intro"
+        aria-label="Play the crazy intro"
         className="chooser__side chooser__side--anime group relative flex flex-1 flex-col justify-center overflow-hidden bg-[#0B0B0F] px-[var(--gutter)] pb-10 pt-14 text-left text-white md:pl-[8vw] md:pr-[max(var(--gutter),4vw)] md:pt-[calc(var(--nav-h)+1.5rem)]"
       >
         <div aria-hidden="true" className="anime-speedlines absolute inset-0 transition-opacity duration-500 group-hover:opacity-100 md:opacity-70" style={{ '--sl-x': '60%', '--sl-y': '50%' } as CSSProperties} />
@@ -104,7 +104,7 @@ export function IntroChooser() {
           <p className="mt-4 font-display text-[clamp(2.4rem,5.5vw,5rem)] font-bold uppercase leading-[0.88] tracking-[-0.04em] [text-shadow:4px_4px_0_#FF2D3D]">
             The crazy
             <br />
-            <span className="anime-outline [text-shadow:none]">anime intro.</span>
+            <span className="anime-outline [text-shadow:none]">intro.</span>
           </p>
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/70 sm:text-base">
             Sword slashes, a name slam, LIMIT BREAK and an original anime-rock score.
@@ -112,7 +112,7 @@ export function IntroChooser() {
           <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.25em] text-white/45">≈ 20 seconds · Sound on</p>
           <span className="mt-7 inline-flex min-h-12 items-center gap-3 bg-[#FF2D3D] px-6 font-mono text-xs font-bold uppercase tracking-[0.2em] text-white shadow-[4px_4px_0_#000] transition-[gap,transform] duration-300 [clip-path:polygon(10px_0,100%_0,calc(100%-10px)_100%,0_100%)] group-hover:gap-5">
             <Play size={15} className="fill-white" />
-            Play anime intro
+            Play crazy intro
           </span>
         </div>
       </button>

@@ -140,7 +140,7 @@ export function OpeningGate({ onPlay, leaving }: OpeningGateProps) {
               type="button"
               onClick={onPlay}
               className="ai-play group relative grid h-28 w-28 place-items-center rounded-full bg-[#FF2D3D] text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
-              aria-label="Play the anime opening"
+              aria-label="Play the crazy intro"
             >
               <span aria-hidden="true" className="absolute inset-2 rounded-full border-2 border-white/30 transition-transform duration-500 group-hover:scale-90" />
               <Play size={40} className="relative translate-x-1 fill-white transition-transform duration-300 group-hover:scale-110" />

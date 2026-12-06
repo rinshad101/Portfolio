@@ -330,7 +330,7 @@ export function AnimeOpening() {
   )
 
   return (
-    <section ref={root} id="opening" aria-label={`${profile.name} — anime opening`} className="anime-scope relative isolate h-[100svh] overflow-clip">
+    <section ref={root} id="opening" aria-label={`${profile.name} — crazy intro`} className="anime-scope relative isolate h-[100svh] overflow-clip">
       {/* ── Stage (everything that shakes / inverts) ── */}
       <div data-ai="shake" className="absolute inset-0 overflow-clip">
         <div data-ai="bg" aria-hidden="true" className="absolute inset-0 bg-[#0B0B0F]" />
