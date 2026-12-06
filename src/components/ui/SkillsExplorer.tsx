@@ -1,20 +1,21 @@
 'use client'
 
-import { Cpu, Database, Layers, Monitor, ShieldCheck, Wrench } from 'lucide-react'
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react'
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { Brackets } from '@/components/ui/Anime'
 import { BentoVisual } from '@/components/ui/BentoVisuals'
 import { cn } from '@/lib/utils'
 import type { SkillGroup } from '@/types'
 
-const icons = {
-  backend: Cpu,
-  database: Database,
-  security: ShieldCheck,
-  frontend: Monitor,
-  tools: Wrench,
-  architecture: Layers,
-} as const
+/** A kanji "crest" for each ability school. */
+const crests: Record<string, string> = {
+  backend: '核',
+  database: '蔵',
+  security: '盾',
+  frontend: '映',
+  tools: '匠',
+  architecture: '構',
+}
 
 /** How long each category stays up while the explorer auto-plays. */
 const CYCLE_MS = 5000
@@ -85,8 +86,7 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
   }
 
   if (!group) return null
-  const Icon = icons[group.id as keyof typeof icons] ?? Cpu
-
+  
   return (
     <div
       ref={root}
@@ -104,7 +104,6 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
         className="-mx-[var(--gutter)] flex gap-2 overflow-x-auto px-[var(--gutter)] pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:px-0 lg:pb-0"
       >
         {groups.map((g, i) => {
-          const TabIcon = icons[g.id as keyof typeof icons] ?? Cpu
           const selected = i === active
           return (
             <button
@@ -121,27 +120,21 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
               onClick={() => select(i)}
               onKeyDown={onTabKeyDown}
               className={cn(
-                'group relative isolate flex min-h-11 shrink-0 items-center gap-3 overflow-hidden rounded-2xl border px-4 py-2.5 text-left transition-colors duration-300 lg:flex-1 lg:py-3',
-                selected ? 'border-accent/40 text-fg' : 'border-line/70 text-fg-2 hover:border-line hover:text-fg',
+                'anime-tab group relative isolate flex min-h-12 shrink-0 items-center gap-3 overflow-hidden border px-3 py-2 text-left lg:flex-1',
+                selected ? '' : 'border-white/10 bg-black/40 text-white/70 hover:border-[#FF2D3D]/60 hover:text-white',
               )}
             >
-              {selected && (
-                <motion.span
-                  layoutId="skill-tab-bg"
-                  aria-hidden="true"
-                  className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgb(var(--accent-rgb)/0.18),rgb(var(--accent-rgb)/0.04))]"
-                  transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-                />
-              )}
-              <TabIcon size={16} aria-hidden="true" className={cn('shrink-0 transition-colors', selected ? 'text-accent-2' : 'text-muted group-hover:text-fg-2')} />
-              <span className="whitespace-nowrap text-sm font-medium">{g.title}</span>
-              <span className="ml-auto hidden font-mono text-[11px] text-muted lg:inline">{pad(g.items.length)}</span>
+              <span aria-hidden="true" className="anime-tab__kanji grid h-8 w-8 shrink-0 place-items-center bg-[#FF2D3D]/15 font-display text-base font-bold text-[#FF2D3D]">
+                {crests[g.id] ?? '技'}
+              </span>
+              <span className="whitespace-nowrap font-display text-sm font-bold uppercase tracking-wide">{g.title}</span>
+              <span className="ml-auto hidden pr-3 font-mono text-[11px] opacity-70 lg:inline">×{pad(g.items.length)}</span>
               {/* Auto-play progress */}
               {selected && cycling && (
                 <motion.span
                   key={`progress-${active}`}
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent"
+                  className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-white"
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={{ duration: CYCLE_MS / 1000, ease: 'linear' }}
@@ -159,13 +152,14 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
         role="tabpanel"
         aria-labelledby={`skill-tab-${group.id}`}
         onPointerMove={onPanelMove}
-        className="surface group/panel relative min-h-[17rem] overflow-hidden md:min-h-[23rem] rounded-3xl p-6 sm:p-8"
+        className="group/panel relative min-h-[17rem] overflow-hidden border-2 border-white/80 bg-black p-6 shadow-[8px_8px_0_#FF2D3D] sm:p-8 md:min-h-[23rem]"
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover/panel:opacity-100"
-          style={{ background: 'radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), rgb(var(--accent-rgb) / 0.12), transparent 70%)' }}
+          style={{ background: 'radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), rgb(255 45 61 / 0.16), transparent 70%)' }}
         />
+        <div aria-hidden="true" className="anime-speedlines anime-speedlines--panel pointer-events-none absolute inset-0 opacity-50" style={{ '--sl-x': '85%', '--sl-y': '40%' } as CSSProperties} />
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={group.id}
@@ -176,18 +170,19 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
             className="relative grid h-full gap-8 md:grid-cols-[1fr_minmax(0,17rem)] md:items-center"
           >
             <div>
-              <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-bg/60 text-accent-2">
-                  <Icon size={18} aria-hidden="true" />
+              <div className="flex items-center gap-4">
+                <span aria-hidden="true" className="anime-kanji-num font-display text-6xl font-bold">
+                  {crests[group.id] ?? '技'}
                 </span>
-                <span className="font-mono text-xs text-muted">
-                  {pad(active + 1)} / {pad(groups.length)}
+                <span className="font-mono text-xs uppercase tracking-[0.25em] text-white/50">
+                  Ability school {pad(active + 1)} / {pad(groups.length)}
                 </span>
               </div>
-              <h3 className="mt-5 font-display text-2xl font-semibold tracking-tight sm:text-3xl">{group.title}</h3>
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-fg-2 sm:text-base">{group.blurb}</p>
+              <h3 className="mt-5 font-display text-3xl font-bold uppercase tracking-[-0.03em] text-[#F5F5F7] [text-shadow:3px_3px_0_#FF2D3D] sm:text-4xl">{group.title}</h3>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-white/70 sm:text-base">{group.blurb}</p>
+              <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.25em] text-[#FF2D3D]">技 · Techniques learned</p>
 
-              <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${group.title} skills`}>
+              <ul className="mt-3 flex flex-wrap gap-2" aria-label={`${group.title} skills`}>
                 {group.items.map((item, i) => (
                   <motion.li
                     key={item}
@@ -195,7 +190,7 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={{ duration: 0.4, delay: 0.08 + i * 0.04, ease: EASE }}
                     whileHover={{ y: -3 }}
-                    className="cursor-default rounded-full border border-line bg-bg/60 px-3.5 py-1.5 font-mono text-xs text-fg transition-colors hover:border-accent/60 hover:text-accent-2"
+                    className="anime-chip cursor-default font-mono text-xs transition-colors hover:bg-[#FF2D3D]"
                   >
                     {item}
                   </motion.li>
@@ -203,7 +198,9 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
               </ul>
             </div>
 
-            <div className="hidden h-44 rounded-2xl border border-line/60 bg-bg/40 p-4 md:block">
+            <div className="relative hidden h-48 border border-white/15 bg-[#0B0B0F] p-4 pt-8 md:block">
+              <Brackets />
+              <p className="absolute left-3 top-2 font-mono text-[10px] uppercase tracking-[0.25em] text-[#FF2D3D]">[ Technique preview ]</p>
               <BentoVisual kind={group.visual} />
             </div>
           </motion.div>

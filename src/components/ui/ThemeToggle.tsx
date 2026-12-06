@@ -3,40 +3,63 @@
 import { Moon, Sun } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useSyncExternalStore, type MouseEvent } from 'react'
+import { cn } from '@/lib/utils'
 
 type Theme = 'dark' | 'light'
-const STORAGE_KEY = 'btc-theme'
-const THEME_COLOR: Record<Theme, string> = { dark: '#07090F', light: '#F5F6FA' }
+/** `site`: the general theme (dark by default). `pro`: the professional pages' own theme (light by default, like the classic intro). */
+type Scope = 'site' | 'pro'
 
-/* The theme lives on <html data-theme> (set before paint by the boot script); subscribe to that attribute. */
+interface ScopeConfig {
+  /** <html> data attribute (camelCase dataset key) that holds the non-default theme. */
+  attr: 'theme' | 'proTheme'
+  storageKey: string
+  fallback: Theme
+  color: Record<Theme, string>
+}
+
+const SCOPES: Record<Scope, ScopeConfig> = {
+  site: { attr: 'theme', storageKey: 'btc-theme', fallback: 'dark', color: { dark: '#07090F', light: '#F5F6FA' } },
+  pro: { attr: 'proTheme', storageKey: 'btc-pro-theme', fallback: 'light', color: { dark: '#0B0B0F', light: '#ECECEF' } },
+}
+
+/* The theme lives on <html data-theme / data-pro-theme> (set before paint by the boot script); subscribe to those attributes. */
 const subscribe = (onChange: () => void) => {
   const mo = new MutationObserver(onChange)
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-pro-theme'] })
   return () => mo.disconnect()
 }
-const getTheme = (): Theme => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
 
-function applyTheme(next: Theme) {
+function readTheme(cfg: ScopeConfig): Theme {
+  const v = document.documentElement.dataset[cfg.attr]
+  return v === 'dark' || v === 'light' ? v : cfg.fallback
+}
+
+function applyTheme(cfg: ScopeConfig, next: Theme) {
   const root = document.documentElement
-  if (next === 'light') root.dataset.theme = 'light'
-  else delete root.dataset.theme
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[next])
+  if (next === cfg.fallback) delete root.dataset[cfg.attr]
+  else root.dataset[cfg.attr] = next
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', cfg.color[next])
   try {
-    localStorage.setItem(STORAGE_KEY, next)
+    localStorage.setItem(cfg.storageKey, next)
   } catch {
     /* storage unavailable (private mode) — the choice just won't persist */
   }
 }
 
-export function ThemeToggle() {
-  // Server render assumes dark; the client reads the real value after hydration.
-  const theme = useSyncExternalStore(subscribe, getTheme, () => 'dark' as Theme)
+export function ThemeToggle({ scope = 'site', className }: { scope?: Scope; className?: string }) {
+  const cfg = SCOPES[scope]
+  // Server render assumes the scope's default; the client reads the real value after hydration.
+  const theme = useSyncExternalStore(
+    subscribe,
+    () => readTheme(cfg),
+    () => cfg.fallback,
+  )
   const next: Theme = theme === 'dark' ? 'light' : 'dark'
 
   const onClick = (e: MouseEvent<HTMLButtonElement>) => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!document.startViewTransition || reduced) {
-      applyTheme(next)
+      applyTheme(cfg, next)
       return
     }
     // Circular reveal that grows from the button.
@@ -48,7 +71,7 @@ export function ThemeToggle() {
     root.setProperty('--vt-x', `${x}px`)
     root.setProperty('--vt-y', `${y}px`)
     root.setProperty('--vt-r', `${r}px`)
-    document.startViewTransition(() => applyTheme(next))
+    document.startViewTransition(() => applyTheme(cfg, next))
   }
 
   return (
@@ -57,7 +80,10 @@ export function ThemeToggle() {
       onClick={onClick}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
-      className="grid h-11 w-11 place-items-center overflow-hidden rounded-xl border border-line bg-surface/60 text-fg transition-colors hover:border-accent/60 hover:text-accent"
+      className={cn(
+        'grid h-11 w-11 place-items-center overflow-hidden rounded-xl border border-line bg-surface/60 text-fg transition-colors hover:border-accent/60 hover:text-accent',
+        className,
+      )}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span

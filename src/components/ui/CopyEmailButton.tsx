@@ -3,8 +3,9 @@
 import { Check, Copy } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { cn } from '@/lib/utils'
 
-export function CopyEmailButton({ email }: { email: string }) {
+export function CopyEmailButton({ email, className }: { email: string; className?: string }) {
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -27,7 +28,10 @@ export function CopyEmailButton({ email }: { email: string }) {
     <button
       type="button"
       onClick={copy}
-      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface/60 px-4 font-mono text-xs text-fg-2 transition-colors hover:border-accent/60 hover:text-fg"
+      className={cn(
+        'inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface/60 px-4 font-mono text-xs text-fg-2 transition-colors hover:border-accent/60 hover:text-fg',
+        className,
+      )}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span

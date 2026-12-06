@@ -82,7 +82,32 @@ export const navItems = [
 
 export type SectionId = (typeof navItems)[number]['id']
 
-/** The intro lives on `/`; every other section lives on the `/work` page. */
-export const WORK_PATH = '/work'
-export const sectionHref = (id: SectionId, onWorkPage = false) =>
-  id === 'home' ? '/' : onWorkPage ? `#${id}` : `${WORK_PATH}#${id}`
+/**
+ * Home (`/`) lets the visitor pick one of two intros, and each side has its own details page:
+ *  - Professional: the classic intro on Home, then `/professional` (light, design-tool style) and `/professional/projects/*`.
+ *  - Crazy: the crazy intro on `/intro`, then `/work` (anime style) and `/projects/*`.
+ * The classic intro's "Explore My Work" button links to WORK_PATH, so WORK_PATH is the professional page.
+ */
+export const PRO_PATH = '/professional'
+export const WORK_PATH = PRO_PATH
+export const CRAZY_PATH = '/work'
+export const INTRO_PATH = '/intro'
+/** Set by the Home chooser right before it opens the crazy intro, so it skips its start screen and plays at once. */
+export const ANIME_AUTOSTART_KEY = 'btc-anime-autostart'
+
+/** True on the crazy (anime) side of the site. */
+export const isCrazyPath = (pathname: string) =>
+  pathname === CRAZY_PATH || pathname === INTRO_PATH || pathname.startsWith('/projects/')
+
+/** True on the professional details page and its case studies. */
+export const isProPath = (pathname: string) => pathname === PRO_PATH || pathname.startsWith(`${PRO_PATH}/`)
+
+/** The details page for the side the visitor is on (professional by default). */
+export const detailsPathFor = (pathname: string) => (isCrazyPath(pathname) ? CRAZY_PATH : PRO_PATH)
+
+/** Link to a section: a same-page anchor on a details page, otherwise that side's details page. */
+export const sectionHref = (id: SectionId, pathname = '/') => {
+  if (id === 'home') return '/'
+  const details = detailsPathFor(pathname)
+  return pathname === details ? `#${id}` : `${details}#${id}`
+}
