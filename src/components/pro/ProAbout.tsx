@@ -134,21 +134,6 @@ export function ProAbout() {
           </div>
         </Reveal>
       </div>
-
-      {/* Principles as layers */}
-      <div className="container-x grid gap-5 pb-20 md:grid-cols-3">
-        {profile.cards.map((c, i) => (
-          <Reveal key={c.title} delay={i * 0.06}>
-            <Frame label={`Layer 0${i + 1}`} className="h-full">
-              <div className="h-full rounded-xl border border-fg/10 bg-(--pro-card)/80 p-6 backdrop-blur">
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-accent">0{i + 1}</p>
-                <h3 className="mt-3 font-display text-xl font-semibold tracking-tight">{c.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-fg-2">{c.body}</p>
-              </div>
-            </Frame>
-          </Reveal>
-        ))}
-      </div>
     </section>
   )
 }
