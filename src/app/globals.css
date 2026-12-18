@@ -868,3 +868,39 @@ html.js [data-hero-reveal] {
   background: #fff;
   transform: translate(-50%, -50%);
 }
+
+/* ── Dev mode (professional page): <html data-dev> swaps each project's design view for its code view ── */
+.pro-view-dev,
+.pro-view-dev-inline {
+  display: none;
+}
+:root[data-dev] .pro-view-design,
+:root[data-dev] .pro-view-design-inline {
+  display: none;
+}
+:root[data-dev] .pro-view-dev {
+  display: block;
+  position: relative;
+  z-index: 10; /* above the card's stretched title link, so tabs and copy stay clickable */
+  animation: pro-dev-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root[data-dev] .pro-view-dev-inline {
+  display: inline;
+}
+/* Like a design tool's dev mode, the accent turns green so the mode is obvious at a glance. */
+:root[data-pro][data-dev] {
+  --accent: #059669;
+  --accent-2: #34d399;
+  --accent-rgb: 5 150 105;
+}
+@keyframes pro-dev-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-dev] .pro-view-dev {
+    animation: none;
+  }
+}

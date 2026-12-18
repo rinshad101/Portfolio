@@ -42,6 +42,20 @@ export interface Profile {
 
 export type ProjectVisualKind = 'dashboard' | 'api' | 'auth' | 'database' | 'fullstack'
 
+/** What the Dev mode toggle on the professional page shows for a project: one endpoint, its request/response and the code behind it. */
+export interface ProjectDev {
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  path: string
+  /** e.g. "200 OK" */
+  status: string
+  /** Request body or headers. Optional. */
+  request?: string
+  response: string
+  /** File name shown on the code tab, e.g. "UserController.java". */
+  codeFile: string
+  code: string
+}
+
 export interface Project {
   slug: string
   title: string
@@ -56,6 +70,8 @@ export interface Project {
   /** Only list outcomes you can verify. Leave empty otherwise. */
   outcomes: string[]
   links: { github?: string; demo?: string }
+  /** Shown by the Dev mode toggle on the professional page. Optional. */
+  dev?: ProjectDev
   visual: ProjectVisualKind
   year: string
   /** Renders a visible "placeholder" badge until real project data is supplied. */

@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Reveal } from '@/components/animations/Reveal'
+import { DesignDevSwap, DevModeToggle } from '@/components/pro/DevMode'
 import { Chip, Frame, Pill } from '@/components/pro/ProUI'
 import { Squiggle } from '@/components/pro/Squiggle'
 import { GitHubIcon } from '@/components/ui/BrandIcons'
@@ -126,9 +127,23 @@ export default async function ProProjectPage({ params }: PageProps<'/professiona
           </Reveal>
 
           <Reveal delay={0.1}>
-            <Frame on label={`${project.slug}.fig`} size="1440 × 900">
+            {project.dev && <DevModeToggle className="mb-10" />}
+            <Frame
+              on
+              label={
+                project.dev ? (
+                  <>
+                    <span className="pro-view-design-inline">{project.slug}.fig</span>
+                    <span className="pro-view-dev-inline">&lt;/&gt; {project.dev.codeFile}</span>
+                  </>
+                ) : (
+                  `${project.slug}.fig`
+                )
+              }
+              size="1440 × 900"
+            >
               <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-fg/10 bg-(--pro-sunk) p-5 sm:p-7">
-                <ProjectVisual kind={project.visual} />
+                <DesignDevSwap dev={project.dev} design={<ProjectVisual kind={project.visual} />} />
               </div>
             </Frame>
           </Reveal>

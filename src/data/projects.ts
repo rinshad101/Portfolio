@@ -4,6 +4,9 @@ import type { Project } from '@/types'
  * Placeholder projects. Each one describes the *kind* of system you might showcase.
  * Replace them with your real work, set `placeholder: false`, and only add
  * `outcomes` you can verify. Add `links.github` / `links.demo` when available.
+ *
+ * `dev` feeds the Dev mode toggle on /professional. The samples below show the kind of
+ * endpoint and code each project has. [EDIT] Swap them for real snippets from your repos.
  */
 export const projects: Project[] = [
   {
@@ -33,6 +36,36 @@ export const projects: Project[] = [
     ],
     outcomes: [],
     links: {},
+    dev: {
+      method: 'GET',
+      path: '/api/v1/departments/42/members?page=0&size=2',
+      status: '200 OK',
+      request: `Authorization: Bearer eyJhbGciOi...
+Accept: application/json`,
+      response: `{
+  "content": [
+    { "id": 7, "name": "Asha Menon", "role": "MANAGER" },
+    { "id": 9, "name": "Vivek Nair", "role": "STAFF" }
+  ],
+  "page": 0,
+  "size": 2,
+  "totalElements": 14
+}`,
+      codeFile: 'DepartmentController.java',
+      code: `@RestController
+@RequestMapping("/api/v1/departments")
+@RequiredArgsConstructor
+public class DepartmentController {
+
+  private final DepartmentService service;
+
+  @GetMapping("/{id}/members")
+  @PreAuthorize("hasAuthority('DEPARTMENT_READ')")
+  public Page<MemberDto> members(@PathVariable Long id, Pageable page) {
+    return service.findMembers(id, page);
+  }
+}`,
+    },
     visual: 'dashboard',
     year: '20XX',
     placeholder: true,
@@ -64,6 +97,35 @@ export const projects: Project[] = [
     ],
     outcomes: [],
     links: {},
+    dev: {
+      method: 'POST',
+      path: '/api/v1/orders',
+      status: '400 Bad Request',
+      request: `{
+  "customerId": 18,
+  "items": []
+}`,
+      response: `{
+  "type": "https://api.example.com/problems/validation",
+  "title": "Validation failed",
+  "status": 400,
+  "detail": "items: must not be empty",
+  "instance": "/api/v1/orders"
+}`,
+      codeFile: 'ApiExceptionHandler.java',
+      code: `@RestControllerAdvice
+public class ApiExceptionHandler {
+
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ProblemDetail invalid(MethodArgumentNotValidException ex) {
+    // One error shape for every endpoint (RFC 7807)
+    ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+    pd.setTitle("Validation failed");
+    pd.setDetail(firstError(ex));
+    return pd;
+  }
+}`,
+    },
     visual: 'api',
     year: '20XX',
     placeholder: true,
@@ -95,6 +157,37 @@ export const projects: Project[] = [
     ],
     outcomes: [],
     links: {},
+    dev: {
+      method: 'POST',
+      path: '/api/v1/auth/refresh',
+      status: '200 OK',
+      request: `{
+  "refreshToken": "c2b1f0e4-91d7-4f0a..."
+}`,
+      response: `{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9...",
+  "expiresIn": 900,
+  "refreshToken": "7e4a9c2d-0b6f-4e1a...",
+  "tokenType": "Bearer"
+}`,
+      codeFile: 'JwtAuthFilter.java',
+      code: `@Component
+@RequiredArgsConstructor
+public class JwtAuthFilter extends OncePerRequestFilter {
+
+  private final JwtService jwt;
+
+  @Override
+  protected void doFilterInternal(HttpServletRequest req,
+      HttpServletResponse res, FilterChain chain) throws IOException, ServletException {
+    jwt.resolve(req)                       // Bearer token, if any
+       .filter(jwt::isValid)
+       .map(jwt::toAuthentication)
+       .ifPresent(SecurityContextHolder.getContext()::setAuthentication);
+    chain.doFilter(req, res);
+  }
+}`,
+    },
     visual: 'auth',
     year: '20XX',
     placeholder: true,
@@ -126,6 +219,28 @@ export const projects: Project[] = [
     ],
     outcomes: [],
     links: {},
+    dev: {
+      method: 'GET',
+      path: '/api/v1/reports/sales?month=2025-06',
+      status: '200 OK',
+      response: `[
+  { "region": "Kozhikode", "orders": 412, "revenue": 1840500.00 },
+  { "region": "Kochi", "orders": 389, "revenue": 1712250.00 },
+  { "region": "Thrissur", "orders": 301, "revenue": 1290400.00 }
+]`,
+      codeFile: 'SalesReportRepository.java',
+      code: `public interface SalesReportRepository extends JpaRepository<Order, Long> {
+
+  // Read model: one query, no entities loaded, no N+1
+  @Query("""
+      select o.region as region, count(o) as orders, sum(o.total) as revenue
+      from Order o
+      where o.placedAt >= :from and o.placedAt < :to
+      group by o.region
+      order by revenue desc""")
+  List<RegionSales> salesByRegion(Instant from, Instant to);
+}`,
+    },
     visual: 'database',
     year: '20XX',
     placeholder: true,
@@ -157,6 +272,35 @@ export const projects: Project[] = [
     ],
     outcomes: [],
     links: {},
+    dev: {
+      method: 'PATCH',
+      path: '/api/v1/tasks/128',
+      status: '200 OK',
+      request: `{
+  "status": "DONE"
+}`,
+      response: `{
+  "id": 128,
+  "title": "Ship the onboarding flow",
+  "status": "DONE",
+  "updatedAt": "2025-06-14T10:32:08Z"
+}`,
+      codeFile: 'useUpdateTask.ts',
+      code: `// Optimistic update: the UI changes first, the API confirms after
+export function useUpdateTask() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (t: TaskPatch) => api.patch<Task>(\`/tasks/\${t.id}\`, t),
+    onMutate: async (t) => {
+      await queryClient.cancelQueries({ queryKey: ['tasks'] })
+      const previous = queryClient.getQueryData<Task[]>(['tasks'])
+      queryClient.setQueryData<Task[]>(['tasks'], (all) => all?.map((x) => (x.id === t.id ? { ...x, ...t } : x)))
+      return { previous }
+    },
+    onError: (_e, _t, ctx) => queryClient.setQueryData(['tasks'], ctx?.previous),
+  })
+}`,
+    },
     visual: 'fullstack',
     year: '20XX',
     placeholder: true,
