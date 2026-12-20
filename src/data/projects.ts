@@ -4,6 +4,9 @@ import type { Project } from '@/types'
  * Placeholder projects. Each one describes the *kind* of system you might showcase.
  * Replace them with your real work, set `placeholder: false`, and only add
  * `outcomes` you can verify. Add `links.github` / `links.demo` when available.
+ *
+ * `dev` feeds the Dev mode toggle on /professional: sample endpoints and code showing the kind
+ * of work each project has. [EDIT] Swap them for real snippets from your repos.
  */
 export const projects: Project[] = [
   {
@@ -33,6 +36,36 @@ export const projects: Project[] = [
     ],
     outcomes: [],
     links: {},
+    dev: {
+      method: 'GET',
+      path: '/api/v1/departments/42/members?page=0&size=2',
+      status: '200 OK',
+      request: `Authorization: Bearer eyJhbGciOi...
+Accept: application/json`,
+      response: `{
+  "content": [
+    { "id": 7, "name": "Asha Menon", "role": "MANAGER" },
+    { "id": 9, "name": "Vivek Nair", "role": "STAFF" }
+  ],
+  "page": 0,
+  "size": 2,
+  "totalElements": 14
+}`,
+      codeFile: 'DepartmentController.java',
+      code: `@RestController
+@RequestMapping("/api/v1/departments")
+@RequiredArgsConstructor
+public class DepartmentController {
+
+  private final DepartmentService service;
+
+  @GetMapping("/{id}/members")
+  @PreAuthorize("hasAuthority('DEPARTMENT_READ')")
+  public Page<MemberDto> members(@PathVariable Long id, Pageable page) {
+    return service.findMembers(id, page);
+  }
+}`,
+    },
     visual: 'dashboard',
     year: '20XX',
     placeholder: true,
@@ -64,6 +97,35 @@ export const projects: Project[] = [
     ],
     outcomes: [],
     links: {},
+    dev: {
+      method: 'POST',
+      path: '/api/v1/orders',
+      status: '400 Bad Request',
+      request: `{
+  "customerId": 18,
+  "items": []
+}`,
+      response: `{
+  "type": "https://api.example.com/problems/validation",
+  "title": "Validation failed",
+  "status": 400,
+  "detail": "items: must not be empty",
+  "instance": "/api/v1/orders"
+}`,
+      codeFile: 'ApiExceptionHandler.java',
+      code: `@RestControllerAdvice
+public class ApiExceptionHandler {
+
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ProblemDetail invalid(MethodArgumentNotValidException ex) {
+    // One error shape for every endpoint (RFC 7807)
+    ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+    pd.setTitle("Validation failed");
+    pd.setDetail(firstError(ex));
+    return pd;
+  }
+}`,
+    },
     visual: 'api',
     year: '20XX',
     placeholder: true,
@@ -95,69 +157,38 @@ export const projects: Project[] = [
     ],
     outcomes: [],
     links: {},
+    dev: {
+      method: 'POST',
+      path: '/api/v1/auth/refresh',
+      status: '200 OK',
+      request: `{
+  "refreshToken": "c2b1f0e4-91d7-4f0a..."
+}`,
+      response: `{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9...",
+  "expiresIn": 900,
+  "refreshToken": "7e4a9c2d-0b6f-4e1a...",
+  "tokenType": "Bearer"
+}`,
+      codeFile: 'JwtAuthFilter.java',
+      code: `@Component
+@RequiredArgsConstructor
+public class JwtAuthFilter extends OncePerRequestFilter {
+
+  private final JwtService jwt;
+
+  @Override
+  protected void doFilterInternal(HttpServletRequest req,
+      HttpServletResponse res, FilterChain chain) throws IOException, ServletException {
+    jwt.resolve(req)                       // Bearer token, if any
+       .filter(jwt::isValid)
+       .map(jwt::toAuthentication)
+       .ifPresent(SecurityContextHolder.getContext()::setAuthentication);
+    chain.doFilter(req, res);
+  }
+}`,
+    },
     visual: 'auth',
-    year: '20XX',
-    placeholder: true,
-  },
-  {
-    slug: 'database-driven-business-application',
-    title: 'Database-Driven Business Application',
-    category: 'Data & Persistence',
-    summary:
-      'A business application centred on a carefully normalised Oracle schema, efficient JPA mappings and SQL tuned for reporting-heavy workloads.',
-    stack: ['Oracle', 'SQL', 'Hibernate', 'JPA', 'MapStruct', 'Spring Boot'],
-    challenges: [
-      'Avoiding N+1 queries in deeply related entities',
-      'Reporting queries that stay fast as data grows',
-    ],
-    architecture: [
-      'Explicit fetch strategies and entity graphs',
-      'Projections for read-heavy endpoints',
-      'Indexed, reviewed SQL for reporting views',
-    ],
-    problem:
-      'Business apps live and die by their data layer. Poor mappings and unreviewed queries turn simple screens into slow, expensive database round-trips.',
-    solution:
-      'A data layer designed deliberately: a clean schema, intentional fetch plans and dedicated read models for reporting.',
-    approach: [
-      'Design the schema and indexes alongside the API',
-      'Profile generated SQL during development',
-      'Separate write models from read projections',
-    ],
-    outcomes: [],
-    links: {},
-    visual: 'database',
-    year: '20XX',
-    placeholder: true,
-  },
-  {
-    slug: 'full-stack-web-application',
-    title: 'Full-Stack Web Application',
-    category: 'Full Stack',
-    summary:
-      'An end-to-end product with a Next.js frontend and a Spring Boot API, featuring authentication, real-time-feeling UI and containerised deployment.',
-    stack: ['Next.js', 'React', 'TypeScript', 'Spring Boot', 'Docker', 'Tailwind CSS'],
-    challenges: [
-      'Sharing a consistent type contract between frontend and API',
-      'Fast perceived performance on slow networks',
-    ],
-    architecture: [
-      'Next.js App Router with server components',
-      'Spring Boot REST API secured with JWT',
-      'Docker Compose for local parity',
-    ],
-    problem:
-      'Many full-stack projects treat the frontend and backend as separate worlds, leading to mismatched contracts and a disjointed user experience.',
-    solution:
-      'One product designed across the stack, with a typed API contract, optimistic UI patterns and a reproducible container setup.',
-    approach: [
-      'Start from user flows, then derive API endpoints',
-      'Generate client types from the OpenAPI spec',
-      'Ship small vertical slices end to end',
-    ],
-    outcomes: [],
-    links: {},
-    visual: 'fullstack',
     year: '20XX',
     placeholder: true,
   },

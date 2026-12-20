@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/rea
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { Brackets } from '@/components/ui/Anime'
 import { BentoVisual } from '@/components/ui/BentoVisuals'
+import { TechLabel } from '@/components/ui/TechIcon'
 import { cn } from '@/lib/utils'
 import type { SkillGroup } from '@/types'
 
@@ -14,7 +15,6 @@ const crests: Record<string, string> = {
   security: '盾',
   frontend: '映',
   tools: '匠',
-  architecture: '構',
 }
 
 /** How long each category stays up while the explorer auto-plays. */
@@ -192,7 +192,7 @@ export function SkillsExplorer({ groups }: { groups: SkillGroup[] }) {
                     whileHover={{ y: -3 }}
                     className="anime-chip cursor-default font-mono text-xs transition-colors hover:bg-[#FF2D3D]"
                   >
-                    {item}
+                    <TechLabel name={item} tone="mono" />
                   </motion.li>
                 ))}
               </ul>

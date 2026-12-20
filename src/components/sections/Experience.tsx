@@ -3,6 +3,7 @@
 import { useRef } from 'react'
 import { Reveal } from '@/components/animations/Reveal'
 import { AnimeBackdrop, AnimeHeading, AnimeTape, Narration } from '@/components/ui/Anime'
+import { TechLabel } from '@/components/ui/TechIcon'
 import { experience } from '@/data/experience'
 import { MOTION_OK, gsap, useGSAP } from '@/lib/animations'
 
@@ -147,7 +148,7 @@ export function Experience() {
                           <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Technologies">
                             {item.stack.map((s) => (
                               <li key={s} className="anime-chip font-mono text-[11px]">
-                                {s}
+                                <TechLabel name={s} tone="mono" />
                               </li>
                             ))}
                           </ul>

@@ -1,15 +1,16 @@
 import { ArrowUpRight, GitFork, Star } from 'lucide-react'
 import Link from 'next/link'
 import { Reveal } from '@/components/animations/Reveal'
+import { ContributionGraph } from '@/components/ui/ContributionGraph'
 import { Frame, Pill, ProSection, SectionHead } from '@/components/pro/ProUI'
 import { GitHubIcon } from '@/components/ui/BrandIcons'
 import { PRO_PATH, githubSocial, profile } from '@/data/profile'
 import { projects } from '@/data/projects'
-import { getRepos } from '@/lib/github'
+import { getContributions, getRepos } from '@/lib/github'
 
 /* Open source: live repositories from GitHub, or the curated projects when GitHub is unavailable. */
 export async function ProGitHub() {
-  const result = await getRepos(profile.githubUsername)
+  const [result, contributions] = await Promise.all([getRepos(profile.githubUsername, 3), getContributions(profile.githubUsername)])
   const live = result.status === 'ok' && result.repos.length > 0
 
   const cards = live
@@ -59,7 +60,13 @@ export async function ProGitHub() {
         }
       />
 
-      <ul className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {contributions && (
+        <Reveal className="mt-16">
+          <ContributionGraph data={contributions} profileUrl={githubSocial?.href} />
+        </Reveal>
+      )}
+
+      <ul className={contributions ? 'mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3' : 'mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3'}>
         {cards.map((c, i) => {
           const body = (
             <>

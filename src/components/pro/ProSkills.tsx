@@ -3,6 +3,7 @@ import { Frame, Pill, ProSection, SectionHead } from '@/components/pro/ProUI'
 import { BentoVisual } from '@/components/ui/BentoVisuals'
 import { skills } from '@/data/skills'
 import { cn } from '@/lib/utils'
+import { TechLabel } from '@/components/ui/TechIcon'
 
 /* Skills as a component library: each group is a "component" with its variants (the tools). */
 export function ProSkills() {
@@ -32,7 +33,9 @@ export function ProSkills() {
                   <ul className="mt-3 flex flex-wrap gap-1.5">
                     {g.items.map((s) => (
                       <li key={s}>
-                        <Pill className="border-fg/30 transition-colors duration-200 hover:border-accent hover:bg-accent hover:text-white">{s}</Pill>
+                        <Pill className="border-fg/30 transition-colors duration-200 hover:border-accent hover:bg-accent hover:text-white">
+                          <TechLabel name={s} />
+                        </Pill>
                       </li>
                     ))}
                   </ul>

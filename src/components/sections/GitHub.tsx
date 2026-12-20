@@ -9,9 +9,10 @@ import {
   Narration,
 } from "@/components/ui/Anime";
 import { GitHubIcon } from "@/components/ui/BrandIcons";
+import { ContributionGraph } from "@/components/ui/ContributionGraph";
 import { githubSocial, profile } from "@/data/profile";
 import { projects } from "@/data/projects";
-import { getRepos } from "@/lib/github";
+import { getContributions, getRepos } from "@/lib/github";
 
 interface RepoCardData {
   key: string;
@@ -26,7 +27,10 @@ interface RepoCardData {
 }
 
 export async function GitHub() {
-  const result = await getRepos(profile.githubUsername);
+  const [result, contributions] = await Promise.all([
+    getRepos(profile.githubUsername, 3),
+    getContributions(profile.githubUsername),
+  ]);
 
   const cards: RepoCardData[] =
     result.status === "ok" && result.repos.length > 0
@@ -99,7 +103,18 @@ export async function GitHub() {
             <span className="anime-outline [text-shadow:none]">Grounds.</span>
           </AnimeHeading>
 
-          <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {contributions && (
+            <Reveal className="mt-14">
+              <ContributionGraph
+                data={contributions}
+                profileUrl={githubSocial?.href}
+                variant="anime"
+              />
+            </Reveal>
+          )}
+          <ul
+            className={`${contributions ? "mt-5" : "mt-14"} grid gap-5 sm:grid-cols-2 lg:grid-cols-3`}
+          >
             {cards.map((card, i) => {
               const content = (
                 <>

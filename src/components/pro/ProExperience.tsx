@@ -1,6 +1,7 @@
 import { Reveal } from '@/components/animations/Reveal'
 import { Chip, Pill, ProSection, SectionHead } from '@/components/pro/ProUI'
 import { experience } from '@/data/experience'
+import { TechLabel } from '@/components/ui/TechIcon'
 
 /* A version history: each role is a release on a vertical line, newest first. */
 export function ProExperience() {
@@ -34,7 +35,7 @@ export function ProExperience() {
                   <div className="mt-5 flex flex-wrap gap-1.5">
                     {e.stack.map((s) => (
                       <Pill key={s} className="border-fg/25 px-2.5 py-0.5 text-[11px]">
-                        {s}
+                        <TechLabel name={s} />
                       </Pill>
                     ))}
                   </div>

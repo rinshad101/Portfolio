@@ -41,14 +41,6 @@ export const skills: SkillGroup[] = [
     visual: 'orbit',
     layout: 'normal',
   },
-  {
-    id: 'architecture',
-    title: 'Architecture',
-    blurb: 'Clear layers, clean contracts and services that are easy to change.',
-    items: ['Microservices', 'API Gateway', 'Eureka', 'Apache Kafka', 'Feign Clients', 'Clean Architecture', 'MVC'],
-    visual: 'layers',
-    layout: 'full',
-  },
 ]
 
 export const allSkills = Array.from(new Set(skills.flatMap((s) => s.items)))

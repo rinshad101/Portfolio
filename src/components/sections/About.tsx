@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { TechLabel } from '@/components/ui/TechIcon'
 import { profile } from '@/data/profile'
 import { Brackets } from '@/components/ui/Anime'
 import { MOTION_OK, gsap, useGSAP } from '@/lib/animations'
@@ -219,37 +220,13 @@ export function About() {
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {STACK.map((s) => (
                     <li key={s} className="anime-chip font-mono text-xs uppercase tracking-[0.12em]">
-                      {s}
+                      <TechLabel name={s} tone="mono" />
                     </li>
                   ))}
                 </ul>
               </div>
             </div>
           </div>
-        </div>
-
-        {/* ── Techniques ── */}
-        <div className="mt-16 lg:mt-20">
-          <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.25em] text-white/50">
-            <span className="font-sans text-base tracking-normal text-[#FF2D3D]">技</span>
-            Signature techniques
-            <span className="h-px flex-1 bg-white/10" />
-          </p>
-          <ol className="mt-6 grid gap-4 md:grid-cols-3">
-            {profile.cards.map((card, i) => (
-              <li key={card.title} data-anime="in" className="anime-technique group relative overflow-hidden p-6 sm:p-7">
-                <span aria-hidden="true" className="anime-technique__lines" />
-                <p className="relative flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.25em] text-[#FF2D3D]">
-                  <span>技 · {String(i + 1).padStart(2, '0')}</span>
-                  <span className="font-display text-5xl font-bold leading-none text-white/[0.07] transition-colors duration-300 group-hover:text-[#FF2D3D]/30">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                </p>
-                <h2 className="relative mt-4 font-display text-xl font-bold uppercase tracking-tight text-white sm:text-2xl">{card.title}</h2>
-                <p className="relative mt-3 text-sm leading-relaxed text-white/70 sm:text-[15px]">{card.body}</p>
-              </li>
-            ))}
-          </ol>
         </div>
       </div>
     </section>
