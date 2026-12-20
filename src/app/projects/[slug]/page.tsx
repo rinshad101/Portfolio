@@ -8,6 +8,7 @@ import { GitHubIcon } from '@/components/ui/BrandIcons'
 import { ProjectVisual } from '@/components/ui/ProjectVisual'
 import { profile, siteUrl } from '@/data/profile'
 import { getProject, projects } from '@/data/projects'
+import { TechLabel } from '@/components/ui/TechIcon'
 
 export const dynamicParams = false
 
@@ -170,7 +171,7 @@ export default async function ProjectPage({ params }: PageProps<'/projects/[slug
             <ul className="flex flex-wrap gap-2">
               {project.stack.map((s) => (
                 <li key={s} className="anime-chip font-mono text-sm">
-                  {s}
+                  <TechLabel name={s} tone="mono" />
                 </li>
               ))}
             </ul>

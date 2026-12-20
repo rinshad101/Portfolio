@@ -5,6 +5,7 @@ import { GitHubIcon } from '@/components/ui/BrandIcons'
 import { ProjectVisual } from '@/components/ui/ProjectVisual'
 import { cn, pad } from '@/lib/utils'
 import type { Project } from '@/types'
+import { TechLabel } from '@/components/ui/TechIcon'
 
 interface ProjectCardProps {
   project: Project
@@ -93,7 +94,7 @@ export function ProjectCard({ project, index, featured = false }: ProjectCardPro
         <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Technology stack">
           {project.stack.map((s) => (
             <li key={s} className="anime-chip font-mono text-[11px]">
-              {s}
+              <TechLabel name={s} tone="mono" />
             </li>
           ))}
         </ul>

@@ -455,24 +455,6 @@ html.js [data-hero-reveal] {
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
 
-/* Technique cards: dark panel, red edge, speed lines sweep in on hover. */
-.anime-technique {
-  background: linear-gradient(160deg, rgb(255 45 61 / 0.12), rgb(0 0 0 / 0.6) 55%);
-  border: 1px solid rgb(255 255 255 / 0.1);
-  border-left: 3px solid #ff2d3d;
-  transition: transform 0.4s var(--ease-expo), border-color 0.3s;
-}
-.anime-technique:hover { transform: translateY(-4px) skewX(-1deg); border-color: rgb(255 45 61 / 0.5); }
-.anime-technique__lines {
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(100deg, rgb(255 45 61 / 0.18) 0 2px, transparent 2px 22px);
-  transform: translateX(-100%);
-  transition: transform 0.6s var(--ease-expo);
-  pointer-events: none;
-}
-.anime-technique:hover .anime-technique__lines { transform: translateX(0); }
-
 /* Anime sections stay dark in both themes: reset the theme tokens to a red-on-black palette inside them.
    On /work the whole page opts in (data-anime on <html>), so the nav, scroll bar, cursor and back-to-top match. */
 .anime-scope,
@@ -727,7 +709,6 @@ html.js [data-hero-reveal] {
   .anime-mission:hover { transform: none; }
   .anime-speedlines, .anime-ring { animation: none; }
   .anime-bolt { animation: none; opacity: 0.5; }
-  .anime-technique:hover { transform: none; }
 }
 
 /* ───────────────────────── Glitch R logo ───────────────────────── */
@@ -903,4 +884,37 @@ html.js [data-hero-reveal] {
   :root[data-dev] .pro-view-dev {
     animation: none;
   }
+}
+
+/* ───────────────────────── Captain Kuro, the crazy side's pet ───────────────────────── */
+/* Walks along the bottom edge (CrazyPet.tsx moves it); legs swing only while walking. */
+.crazy-pet { cursor: pointer; padding-bottom: 2px; }
+.crazy-pet__body { transform-origin: 50% 100%; transition: transform 0.25s var(--ease-expo); }
+.crazy-pet[data-dir="left"] .crazy-pet__body { transform: scaleX(-1); }
+.crazy-pet:hover .crazy-pet__body,
+.crazy-pet[data-cheer] .crazy-pet__body { animation: pet-hop 0.5s var(--ease-expo); }
+.crazy-pet[data-dir="left"]:hover .crazy-pet__body,
+.crazy-pet[data-dir="left"][data-cheer] .crazy-pet__body { animation-name: pet-hop-left; }
+.crazy-pet__leg { transform-box: fill-box; transform-origin: 50% 0; }
+.crazy-pet[data-walking="on"] .crazy-pet__leg--a { animation: pet-step 0.36s ease-in-out infinite alternate; }
+.crazy-pet[data-walking="on"] .crazy-pet__leg--b { animation: pet-step 0.36s ease-in-out infinite alternate-reverse; }
+.crazy-pet[data-walking="on"] .crazy-pet__head { animation: pet-bob 0.36s ease-in-out infinite alternate; }
+/* Captain Kuro swaggers: a slow side-to-side roll while walking. */
+.crazy-pet__swagger { transform-box: fill-box; transform-origin: 50% 100%; }
+.crazy-pet[data-walking="on"] .crazy-pet__swagger { animation: pet-swagger 0.72s ease-in-out infinite alternate; }
+.crazy-pet__tail { transform-box: fill-box; transform-origin: 100% 80%; animation: pet-wag 1.2s ease-in-out infinite alternate; }
+.crazy-pet__scarf { transform-box: fill-box; transform-origin: 100% 0; animation: pet-wag 0.8s ease-in-out infinite alternate; }
+.crazy-pet__eye { transform-box: fill-box; transform-origin: 50% 50%; animation: pet-blink 4.2s infinite; }
+
+@keyframes pet-step { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@keyframes pet-bob { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
+@keyframes pet-swagger { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes pet-wag { from { transform: rotate(-10deg); } to { transform: rotate(12deg); } }
+@keyframes pet-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes pet-hop { 40% { transform: translateY(-8px); } }
+@keyframes pet-hop-left { 0%, 100% { transform: scaleX(-1); } 40% { transform: scaleX(-1) translateY(-8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .crazy-pet__leg, .crazy-pet__head, .crazy-pet__swagger, .crazy-pet__tail, .crazy-pet__scarf, .crazy-pet__eye,
+  .crazy-pet:hover .crazy-pet__body, .crazy-pet[data-cheer] .crazy-pet__body { animation: none !important; }
 }

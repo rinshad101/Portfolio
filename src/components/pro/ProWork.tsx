@@ -7,6 +7,7 @@ import { ProjectVisual } from '@/components/ui/ProjectVisual'
 import { PRO_PATH } from '@/data/profile'
 import { projects } from '@/data/projects'
 import { cn } from '@/lib/utils'
+import { TechLabel } from '@/components/ui/TechIcon'
 
 /* Projects laid out like frames on a design canvas: each has a frame name above it,
    a mockup, and a link to its case study on the professional side. */
@@ -85,7 +86,7 @@ export function ProWork() {
                     <div className="mt-6 flex flex-wrap gap-1.5">
                       {p.stack.slice(0, featured ? 7 : 4).map((s) => (
                         <Pill key={s} className="border-fg/25 px-2.5 py-0.5 text-[11px]">
-                          {s}
+                          <TechLabel name={s} />
                         </Pill>
                       ))}
                     </div>

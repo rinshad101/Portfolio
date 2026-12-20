@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { Preloader } from '@/components/animations/Preloader'
 import { ScrollProgress } from '@/components/animations/ScrollProgress'
+import { CrazyPet } from '@/components/ui/CrazyPet'
 import { Navbar } from '@/components/layout/Navbar'
 import { Providers } from '@/components/providers/Providers'
 import { BackToTop } from '@/components/ui/BackToTop'
@@ -90,6 +91,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {children}
           </main>
           <BackToTop />
+          <CrazyPet />
         </Providers>
       </body>
     </html>

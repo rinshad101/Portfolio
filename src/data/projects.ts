@@ -5,8 +5,8 @@ import type { Project } from '@/types'
  * Replace them with your real work, set `placeholder: false`, and only add
  * `outcomes` you can verify. Add `links.github` / `links.demo` when available.
  *
- * `dev` feeds the Dev mode toggle on /professional. The samples below show the kind of
- * endpoint and code each project has. [EDIT] Swap them for real snippets from your repos.
+ * `dev` feeds the Dev mode toggle on /professional: sample endpoints and code showing the kind
+ * of work each project has. [EDIT] Swap them for real snippets from your repos.
  */
 export const projects: Project[] = [
   {
@@ -189,119 +189,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 }`,
     },
     visual: 'auth',
-    year: '20XX',
-    placeholder: true,
-  },
-  {
-    slug: 'database-driven-business-application',
-    title: 'Database-Driven Business Application',
-    category: 'Data & Persistence',
-    summary:
-      'A business application centred on a carefully normalised Oracle schema, efficient JPA mappings and SQL tuned for reporting-heavy workloads.',
-    stack: ['Oracle', 'SQL', 'Hibernate', 'JPA', 'MapStruct', 'Spring Boot'],
-    challenges: [
-      'Avoiding N+1 queries in deeply related entities',
-      'Reporting queries that stay fast as data grows',
-    ],
-    architecture: [
-      'Explicit fetch strategies and entity graphs',
-      'Projections for read-heavy endpoints',
-      'Indexed, reviewed SQL for reporting views',
-    ],
-    problem:
-      'Business apps live and die by their data layer. Poor mappings and unreviewed queries turn simple screens into slow, expensive database round-trips.',
-    solution:
-      'A data layer designed deliberately: a clean schema, intentional fetch plans and dedicated read models for reporting.',
-    approach: [
-      'Design the schema and indexes alongside the API',
-      'Profile generated SQL during development',
-      'Separate write models from read projections',
-    ],
-    outcomes: [],
-    links: {},
-    dev: {
-      method: 'GET',
-      path: '/api/v1/reports/sales?month=2025-06',
-      status: '200 OK',
-      response: `[
-  { "region": "Kozhikode", "orders": 412, "revenue": 1840500.00 },
-  { "region": "Kochi", "orders": 389, "revenue": 1712250.00 },
-  { "region": "Thrissur", "orders": 301, "revenue": 1290400.00 }
-]`,
-      codeFile: 'SalesReportRepository.java',
-      code: `public interface SalesReportRepository extends JpaRepository<Order, Long> {
-
-  // Read model: one query, no entities loaded, no N+1
-  @Query("""
-      select o.region as region, count(o) as orders, sum(o.total) as revenue
-      from Order o
-      where o.placedAt >= :from and o.placedAt < :to
-      group by o.region
-      order by revenue desc""")
-  List<RegionSales> salesByRegion(Instant from, Instant to);
-}`,
-    },
-    visual: 'database',
-    year: '20XX',
-    placeholder: true,
-  },
-  {
-    slug: 'full-stack-web-application',
-    title: 'Full-Stack Web Application',
-    category: 'Full Stack',
-    summary:
-      'An end-to-end product with a Next.js frontend and a Spring Boot API, featuring authentication, real-time-feeling UI and containerised deployment.',
-    stack: ['Next.js', 'React', 'TypeScript', 'Spring Boot', 'Docker', 'Tailwind CSS'],
-    challenges: [
-      'Sharing a consistent type contract between frontend and API',
-      'Fast perceived performance on slow networks',
-    ],
-    architecture: [
-      'Next.js App Router with server components',
-      'Spring Boot REST API secured with JWT',
-      'Docker Compose for local parity',
-    ],
-    problem:
-      'Many full-stack projects treat the frontend and backend as separate worlds, leading to mismatched contracts and a disjointed user experience.',
-    solution:
-      'One product designed across the stack, with a typed API contract, optimistic UI patterns and a reproducible container setup.',
-    approach: [
-      'Start from user flows, then derive API endpoints',
-      'Generate client types from the OpenAPI spec',
-      'Ship small vertical slices end to end',
-    ],
-    outcomes: [],
-    links: {},
-    dev: {
-      method: 'PATCH',
-      path: '/api/v1/tasks/128',
-      status: '200 OK',
-      request: `{
-  "status": "DONE"
-}`,
-      response: `{
-  "id": 128,
-  "title": "Ship the onboarding flow",
-  "status": "DONE",
-  "updatedAt": "2025-06-14T10:32:08Z"
-}`,
-      codeFile: 'useUpdateTask.ts',
-      code: `// Optimistic update: the UI changes first, the API confirms after
-export function useUpdateTask() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (t: TaskPatch) => api.patch<Task>(\`/tasks/\${t.id}\`, t),
-    onMutate: async (t) => {
-      await queryClient.cancelQueries({ queryKey: ['tasks'] })
-      const previous = queryClient.getQueryData<Task[]>(['tasks'])
-      queryClient.setQueryData<Task[]>(['tasks'], (all) => all?.map((x) => (x.id === t.id ? { ...x, ...t } : x)))
-      return { previous }
-    },
-    onError: (_e, _t, ctx) => queryClient.setQueryData(['tasks'], ctx?.previous),
-  })
-}`,
-    },
-    visual: 'fullstack',
     year: '20XX',
     placeholder: true,
   },

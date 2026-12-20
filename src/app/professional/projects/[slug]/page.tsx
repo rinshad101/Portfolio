@@ -10,6 +10,7 @@ import { GitHubIcon } from '@/components/ui/BrandIcons'
 import { ProjectVisual } from '@/components/ui/ProjectVisual'
 import { PRO_PATH, profile, siteUrl } from '@/data/profile'
 import { getProject, projects } from '@/data/projects'
+import { TechLabel } from '@/components/ui/TechIcon'
 
 export const dynamicParams = false
 
@@ -104,7 +105,7 @@ export default async function ProProjectPage({ params }: PageProps<'/professiona
             <div className="mt-7 flex flex-wrap gap-1.5">
               {project.stack.map((s) => (
                 <Pill key={s} className="border-fg/25 px-2.5 py-0.5 text-[11px]">
-                  {s}
+                  <TechLabel name={s} />
                 </Pill>
               ))}
             </div>

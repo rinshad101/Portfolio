@@ -1,9 +1,11 @@
 import { ArrowDown, Download } from 'lucide-react'
 import { Reveal } from '@/components/animations/Reveal'
 import { Chip, Cursor, Frame, Pill } from '@/components/pro/ProUI'
+import { ProShortcuts } from '@/components/pro/ProShortcuts'
 import { Squiggle } from '@/components/pro/Squiggle'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { profile } from '@/data/profile'
+import { TechLabel } from '@/components/ui/TechIcon'
 
 const FIRST_NAME = profile.name.split(/\s+/)[0] ?? profile.name
 
@@ -23,9 +25,9 @@ export function ProAbout() {
       <div aria-hidden="true" className="pro-grid absolute inset-0 -z-10 opacity-70" />
 
       {/* Canvas chrome, like the intro's frame labels */}
-      <div aria-hidden="true" className="container-x flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-fg/40">
-        <span>Frame — About</span>
-        <span className="hidden sm:inline">1440 × Auto · 100%</span>
+      <div className="container-x flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-fg/40">
+        <span aria-hidden="true">Frame — About</span>
+        <ProShortcuts />
       </div>
 
       <div className="container-x grid items-end gap-14 pb-20 pt-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
@@ -125,7 +127,7 @@ export function ProAbout() {
                 <dd className="flex flex-wrap gap-1.5">
                   {(profile.snapshot.stack as string[]).map((s) => (
                     <Pill key={s} className="px-2.5 py-0.5 text-[11px]">
-                      {s}
+                      <TechLabel name={s} />
                     </Pill>
                   ))}
                 </dd>
